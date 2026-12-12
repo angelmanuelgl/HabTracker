@@ -1,0 +1,10 @@
+export function App() {
+  return (
+    <main>
+      <h1>HabTra</h1>
+      <p>Mi tracker de hábitos estilo matriz.</p>
+    </main>
+  )
+}
+
+export default App
