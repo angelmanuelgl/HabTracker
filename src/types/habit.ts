@@ -32,3 +32,9 @@ export interface CustomUnit {
   pluralLabel?: string;   // Ej. "vasos de agua", "problemas", "vueltas"
   decimals?: number;      // Opcional para 'milli' (por defecto 3, truncado)
 }
+
+
+export interface HabitPanelInfo {
+  title: string;
+  description: string;
+}

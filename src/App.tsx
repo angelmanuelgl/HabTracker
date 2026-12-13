@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import './App.css';
 import { HabitGrid } from './components/HabitGrid';
 import { COLOR_SCALES } from './constants/scales';
 import { DEMO_HABITS } from './constants/demoHabits';
@@ -53,8 +54,15 @@ function addValueToLogs(logs: HabitLog[], dateKey: string, value: number): Habit
   return logs.map((item) => item.date === dateKey ? { ...item, minutes: item.minutes + value } : item);
 }
 
+type ThemeName = 'light-default' | 'dark-default' | 'soft-dark';
+
 export function App() {
+  const [theme, setTheme] = useState<ThemeName>('light-default');
   const habitUnit: CustomUnit = { id: 'focus-time', kind: 'minutes', name: 'minutes' };
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
   // === VARIABLES DE CONFIGURACIÓN ===
   // 0 = Sun, 1 = Mon, ..., 6 = Sat
   const [weekStartsOn, setWeekStartsOn] = useState<number>(0);
@@ -203,96 +211,65 @@ export function App() {
   }
 
   return (
-    <main style={{ padding: '24px', fontFamily: 'system-ui, sans-serif', color: '#1f2328' }}>
-      <h1 style={{ marginBottom: '4px' }}>HabTra</h1>
-      <p style={{ marginTop: 0, color: '#656d76', fontSize: '14px' }}>
-        Haz clic en cualquier cuadrito para sumar +30 min (pasa el cursor para ver el detalle).
-      </p>
+    <main className="app-shell">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">HabTra</h1>
+          <p className="app-description">
+            Aplicación web de seguimiento de hábitos con visualización tipo matriz de contribuciones (estilo GitHub / Codeforces), 
+            pensada inicialmente para la comunidad de programación competitiva.
+            {/* Diseñada para escalar hacia equipos compartidos (teams), aplicación móvil y un ecosistema multi-app con cuenta unificada. */}
+          </p>
+        </div>
+        <label className="theme-picker">
+          <span>Tema</span>
+          <select value={theme} onChange={(event) => setTheme(event.target.value as ThemeName)}>
+            <option value="light-default">Light Default</option>
+            <option value="dark-default">Dark Default</option>
+            <option value="soft-dark">Soft Dark</option>
+          </select>
+        </label>
+      </header>
 
-      
-
-      {/* Controles temporales  = = = = = = = = =*/}
-      <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '20px', fontSize: '14px' }}>
-        <label>
-          Inicio semana:{' '}
-          <select value={weekStartsOn} onChange={(e) => setWeekStartsOn(Number(e.target.value))}>
+      <div className="app-controls">
+        <label className="control-field">
+          <span>Inicio semana:</span>
+          <select value={weekStartsOn} onChange={(event) => setWeekStartsOn(Number(event.target.value))}>
             {DAY_NAMES.map((name, idx) => (
-              <option key={name} value={idx}>
-                {name}
-              </option>
+              <option key={name} value={idx}>{name}</option>
             ))}
           </select>
         </label>
 
-        {/* Botón Last Rolling Year */}
         <button
           type="button"
+          className="year-button"
+          aria-pressed={selectedMode === 'rolling'}
           onClick={handleRollingYearClick}
-          style={{
-            padding: '6px 12px',
-            borderRadius: '6px',
-            border: '1px solid #d0d7de',
-            backgroundColor: selectedMode === 'rolling' ? '#216e39' : '#f6f8fa',
-            color: selectedMode === 'rolling' ? '#ffffff' : '#1f2328',
-            cursor: 'pointer',
-            fontWeight: 500,
-          }}
         >
           Last Rolling Year
         </button>
 
-        {/* Contenedor relativo para el botón Select Year y su mini menú */}
-        <div style={{ position: 'relative', display: 'inline-block' }}>
+        <div className="year-menu-container">
           <button
             type="button"
+            className="year-button"
+            aria-pressed={typeof selectedMode === 'number'}
+            aria-expanded={isYearMenuOpen}
             onClick={() => setIsYearMenuOpen((prev) => !prev)}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '6px',
-              border: '1px solid #d0d7de',
-              backgroundColor: typeof selectedMode === 'number' ? '#216e39' : '#f6f8fa',
-              color: typeof selectedMode === 'number' ? '#ffffff' : '#1f2328',
-              cursor: 'pointer',
-              fontWeight: 500,
-            }}
           >
             {typeof selectedMode === 'number' ? `Year: ${selectedMode} ▾` : 'Select Year ▾'}
           </button>
 
-          {/* Mini menú desplegable */}
           {isYearMenuOpen && (
-            <div
-              style={{
-                position: 'absolute',
-                top: '110%',
-                right: 0,
-                backgroundColor: '#ffffff',
-                border: '1px solid #d0d7de',
-                borderRadius: '8px',
-                boxShadow: '0 8px 24px rgba(140, 149, 159, 0.2)',
-                padding: '4px',
-                zIndex: 10,
-                minWidth: '120px',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '2px',
-              }}
-            >
+            <div className="year-menu">
               {availableYears.map((year) => (
                 <button
                   key={year}
                   type="button"
+                  className="year-menu-item"
+                  aria-current={selectedMode === year ? 'true' : undefined}
                   onClick={() => handleSelectYear(year)}
-                  style={{
-                    padding: '6px 12px',
-                    border: 'none',
-                    borderRadius: '6px',
-                    backgroundColor: selectedMode === year ? '#dafbe1' : 'transparent',
-                    color: '#1f2328',
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    fontWeight: selectedMode === year ? 600 : 400,
-                  }}
                 >
                   {year}
                 </button>
@@ -300,33 +277,38 @@ export function App() {
             </div>
           )}
         </div>
-            
-
       </div>
-      
-      {/* = / = / = / = / = / = / = / = / = / = / = / = / = / = / = / = / = / = /*/}
-      <HabitGrid
+
+      <section className="habit-section" aria-label="Tiempo de enfoque">
+        <HabitGrid
+          panelInfo={{
+            title: 'Tiempo de enfoque',
+            description: 'Registra tus minutos de enfoque por día. Haz clic en una celda para sumar tiempo.',
+          }}
           weeks={weeks}
           monthLabels={monthLabels}
           orderedDayLabels={orderedDayLabels}
           colorScale={COLOR_SCALES}
           unit={habitUnit}
+          isDark={theme !== 'light-default'}
           quickAddValues={valoresPersonalizados}
           onCellClick={handleCellClick}
           onQuickAdd={handleAddMinutesToday}
-      />
+        />
+      </section>
 
-      <section style={{ marginTop: '32px' }}>
-        <h2>Paneles de prueba</h2>
+      <section className="demo-section">
+        <h2 className="section-title">Paneles de prueba</h2>
         {DEMO_HABITS.map((habit) => (
-          <section key={habit.id} style={{ marginBottom: '28px' }}>
-            <h3>{habit.name}</h3>
+          <section key={habit.id} className="demo-habit-section">
             <HabitGrid
+              panelInfo={habit.panelInfo}
               weeks={demoWeeks[habit.id]}
               monthLabels={monthLabels}
               orderedDayLabels={orderedDayLabels}
               colorScale={habit.colorScale}
               unit={habit.unit}
+              isDark={theme !== 'light-default'}
               quickAddValues={habit.quickAddValues}
               onCellClick={(dateKey) => handleDemoAdd(habit.id, dateKey, habit.cellIncrement)}
               onQuickAdd={(value) => handleDemoAdd(habit.id, formatDateKey(new Date()), value)}

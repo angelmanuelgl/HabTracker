@@ -1,0 +1,245 @@
+.habit-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.habit-panel-heading {
+  margin-bottom: 12px;
+}
+
+.habit-panel-title {
+  margin: 0 0 4px;
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.habit-panel-description {
+  display: -webkit-box;
+  max-width: 72ch;
+  margin: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.habit-grid-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
+  color: var(--text-primary);
+}
+
+.grid-scroll {
+  width: max-content;
+  max-width: 80%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-gutter: stable;
+}
+
+.grid-card {
+  display: inline-block;
+  width: max-content;
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-surface);
+}
+
+.grid-layout {
+  display: flex;
+  gap: 8px;
+  width: max-content;
+}
+
+.day-labels {
+  display: grid;
+  grid-template-rows: 20px repeat(7, 13px);
+  gap: 3px;
+  align-items: center;
+  color: var(--text-muted);
+  font-size: 12px;
+  user-select: none;
+}
+
+.day-label-spacer,
+.day-label {
+  height: 13px;
+  line-height: 13px;
+}
+
+.day-label-spacer {
+  height: 20px;
+}
+
+.grid-data {
+  width: max-content;
+}
+
+.month-labels {
+  display: grid;
+  gap: 3px;
+  height: 20px;
+  color: var(--text-muted);
+  font-size: 12px;
+  user-select: none;
+}
+
+.month-label {
+  overflow: visible;
+  white-space: nowrap;
+}
+
+.week-columns {
+  display: flex;
+  gap: 3px;
+}
+
+.week-column {
+  display: grid;
+  grid-template-rows: repeat(7, 13px);
+  gap: 3px;
+}
+
+.habit-cell {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  cursor: pointer;
+  outline: 1px solid var(--cell-outline);
+  outline-offset: -1px;
+}
+
+.habit-cell:hover {
+  outline: 1px solid var(--text-primary);
+  outline-offset: 1px;
+}
+
+.quick-add-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100px; /* Ajusta este valor según tu diseño */
+  overflow: hidden;
+}
+
+.quick-add-button {
+  min-width: 0;      /* Permite que el botón se encoja dentro del flex container */
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.year-button,
+.control-field select,
+.theme-picker select {
+  min-height: 34px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.quick-add-button {
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.quick-add-button:hover,
+.year-button:hover,
+.year-menu-item:hover {
+  background: var(--button-hover);
+}
+
+.color-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.legend-swatch {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--cell-outline);
+  border-radius: 2px;
+}
+
+.habit-tooltip {
+  position: fixed;
+  z-index: 1000;
+  max-width: min(336px, calc(100vw - 24px));
+  padding: 6px 10px;
+  transform: translate(-50%, -100%);
+  border-radius: 6px;
+  background: var(--tooltip-bg);
+  color: var(--tooltip-text);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.tooltip-arrow {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-top: 5px solid var(--tooltip-bg);
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+}
+
+@media (max-width: 720px), (orientation: portrait) and (max-width: 1024px) {
+  .habit-grid-panel {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .grid-scroll {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  .quick-add-list {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    max-width: 300px; /* Ajusta este valor según tu diseño */
+    overflow: hidden;
+  }
+
+  .color-legend {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .grid-card {
+    padding: 10px;
+  }
+
+  .habit-grid-panel {
+    align-items: flex-start;
+  }
+}

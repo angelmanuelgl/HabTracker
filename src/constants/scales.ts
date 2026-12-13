@@ -24,4 +24,4 @@ export const ORANGE_SCALE: ColorScale = {
   thresholds: [20, 45, 75, 120, 180],
 };
 
-export const COLOR_SCALES = OCEAN_BLUE_SCALE;
+export const COLOR_SCALES = GITHUB_GREEN_SCALE;
