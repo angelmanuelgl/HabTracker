@@ -1,6 +1,7 @@
 .habit-panel {
   width: 100%;
   min-width: 0;
+  color: var(--text-primary);
 }
 
 .habit-panel-heading {
@@ -8,10 +9,26 @@
 }
 
 .habit-panel-title {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   color: var(--text-primary);
   font-size: 1rem;
   font-weight: 600;
+}
+
+.habit-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.habit-today-value {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
 }
 
 .habit-panel-description {
@@ -20,25 +37,74 @@
   margin: 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
 
-.habit-grid-panel {
+.color-legend {
   display: flex;
   align-items: center;
-  gap: 12px;
+  flex-direction: row;
   flex-wrap: wrap;
-  min-width: 0;
+  gap: 8px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 13px;
+  line-height: 13px;
+}
+
+.legend-swatch {
+  display: block;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border: 1px solid var(--cell-outline);
+  border-radius: 2px;
+}
+
+.legend-label {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.quick-add-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.quick-add-button {
+  padding: 4px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: var(--bg-subtle);
   color: var(--text-primary);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.quick-add-button:hover {
+  background: var(--quick-add-hover-color, var(--button-hover));
+}
+
+.reset-day-button {
+  border-style: dashed;
 }
 
 .grid-scroll {
-  width: max-content;
-  max-width: 80%;
+  width: 100%;
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -123,61 +189,6 @@
   outline-offset: 1px;
 }
 
-.quick-add-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-width: 100px; /* Ajusta este valor según tu diseño */
-  overflow: hidden;
-}
-
-.quick-add-button {
-  min-width: 0;      /* Permite que el botón se encoja dentro del flex container */
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.year-button,
-.control-field select,
-.theme-picker select {
-  min-height: 34px;
-  border: 1px solid var(--border-default);
-  border-radius: 6px;
-  background: var(--bg-subtle);
-  color: var(--text-primary);
-  font: inherit;
-}
-
-.quick-add-button {
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.quick-add-button:hover,
-.year-button:hover,
-.year-menu-item:hover {
-  background: var(--button-hover);
-}
-
-.color-legend {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.legend-swatch {
-  display: block;
-  width: 12px;
-  height: 12px;
-  border: 1px solid var(--cell-outline);
-  border-radius: 2px;
-}
-
 .habit-tooltip {
   position: fixed;
   z-index: 1000;
@@ -209,37 +220,19 @@
   border-left: 5px solid transparent;
 }
 
-@media (max-width: 720px), (orientation: portrait) and (max-width: 1024px) {
-  .habit-grid-panel {
+@media (max-width: 480px) {
+  .habit-summary-row {
     align-items: flex-start;
-    gap: 10px;
-  }
-
-  .grid-scroll {
-    flex-basis: 100%;
-    width: 100%;
-  }
-
-  .quick-add-list {
-    display: flex;
-    flex-direction: row;
-    gap: 6px;
-    max-width: 300px; /* Ajusta este valor según tu diseño */
-    overflow: hidden;
+    gap: 6px 10px;
   }
 
   .color-legend {
-    flex-direction: row;
-    flex-wrap: wrap;
+    column-gap: 6px;
   }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
   .grid-card {
     padding: 10px;
-  }
-
-  .habit-grid-panel {
-    align-items: flex-start;
   }
 }

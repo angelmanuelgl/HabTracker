@@ -6,6 +6,5 @@ export interface HabitGridExample {
   unit: CustomUnit;
   colorScale: ColorScale;
   quickAddValues: number[];
-  cellIncrement: number;
   sampleValues: number[];
 }

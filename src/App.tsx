@@ -54,6 +54,10 @@ function addValueToLogs(logs: HabitLog[], dateKey: string, value: number): Habit
   return logs.map((item) => item.date === dateKey ? { ...item, minutes: item.minutes + value } : item);
 }
 
+function getValueForDate(logs: HabitLog[], dateKey: string): number {
+  return logs.reduce((total, log) => log.date === dateKey ? total + log.minutes : total, 0);
+}
+
 type ThemeName = 'light-default' | 'dark-default' | 'soft-dark';
 
 export function App() {
@@ -89,6 +93,13 @@ export function App() {
       generateExampleLogs(start, 65 * 7 * 3, habit.sampleValues),
     ]));
   });
+
+  const todayKey = formatDateKey(new Date());
+  const todayValue = getValueForDate(logs, todayKey);
+  const demoTodayValues: Record<string, number> = {};
+  for (const habit of DEMO_HABITS) {
+    demoTodayValues[habit.id] = getValueForDate(demoLogs[habit.id] || [], todayKey);
+  }
 
   // Calculamos el día exacto de la esquina superior izquierda (fila 0, columna 0)
   const [y, m, d] = firstWeekDateStr.split('-').map(Number);
@@ -182,6 +193,19 @@ export function App() {
     setDemoLogs((prev) => ({
       ...prev,
       [habitId]: addValueToLogs(prev[habitId] || [], dateKey, value),
+    }));
+  }
+
+  function handleResetToday() {
+    const resetDateKey = formatDateKey(new Date());
+    setLogs((prev) => prev.filter((log) => log.date !== resetDateKey));
+  }
+
+  function handleDemoResetToday(habitId: string) {
+    const resetDateKey = formatDateKey(new Date());
+    setDemoLogs((prev) => ({
+      ...prev,
+      [habitId]: (prev[habitId] || []).filter((log) => log.date !== resetDateKey),
     }));
   }
 
@@ -291,9 +315,11 @@ export function App() {
           colorScale={COLOR_SCALES}
           unit={habitUnit}
           isDark={theme !== 'light-default'}
+          todayValue={todayValue}
           quickAddValues={valoresPersonalizados}
           onCellClick={handleCellClick}
           onQuickAdd={handleAddMinutesToday}
+          onResetToday={handleResetToday}
         />
       </section>
 
@@ -309,9 +335,11 @@ export function App() {
               colorScale={habit.colorScale}
               unit={habit.unit}
               isDark={theme !== 'light-default'}
+              todayValue={demoTodayValues[habit.id] ?? 0}
               quickAddValues={habit.quickAddValues}
-              onCellClick={(dateKey) => handleDemoAdd(habit.id, dateKey, habit.cellIncrement)}
+              onCellClick={(dateKey) => handleDemoAdd(habit.id, dateKey, habit.quickAddValues[0] ?? 1)}
               onQuickAdd={(value) => handleDemoAdd(habit.id, formatDateKey(new Date()), value)}
+              onResetToday={() => handleDemoResetToday(habit.id)}
             />
           </section>
         ))}

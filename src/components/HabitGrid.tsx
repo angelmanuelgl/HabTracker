@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CSSProperties } from 'react';
 import { DAY_NAMES, MONTH_NAMES, formatDateKey, formatHabitValue, getCellColor } from '../utils/datesAndTime';
 import type { ColorScale, CustomUnit, HabitDay, HabitPanelInfo, MonthLabel } from '../types/habit';
 import './HabitGrid.css';
@@ -19,12 +20,14 @@ export interface HabitGridProps {
   colorScale: ColorScale;
   unit: CustomUnit;
   isDark: boolean;
+  todayValue: number;
   quickAddValues?: number[];
   onCellClick: (dateKey: string, cellMeta?: HabitCellMeta) => void;
   onQuickAdd: (minutes: number) => void;
+  onResetToday: () => void;
 }
 
-export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, colorScale, unit, isDark, quickAddValues = [], onCellClick, onQuickAdd }: HabitGridProps) {
+export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, colorScale, unit, isDark, todayValue, quickAddValues = [], onCellClick, onQuickAdd, onResetToday }: HabitGridProps) {
   const [tooltip, setTooltip] = useState<{ text: string; x: number; y: number } | null>(null);
   const [hoverTimer, setHoverTimer] = useState<number | null>(null);
   const cellColors = isDark ? [...colorScale.colors].reverse() : colorScale.colors;
@@ -32,6 +35,18 @@ export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, col
 
   function buildTooltipText(date: Date, minutes: number): string {
     return `${formatHabitValue(minutes, unit)} on ${DAY_NAMES[date.getDay()]}, ${MONTH_NAMES[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
+  }
+
+  function getLegendLabel(colorIndex: number): string {
+    const threshold = colorScale.thresholds[colorIndex];
+    if (threshold !== undefined) {
+      return `≤ ${formatHabitValue(Math.max(0, threshold - 1), unit)}`;
+    }
+
+    const lastThreshold = colorScale.thresholds[colorScale.thresholds.length - 1];
+    return lastThreshold === undefined
+      ? `≥ ${formatHabitValue(1, unit)}`
+      : `≥ ${formatHabitValue(lastThreshold, unit)}`;
   }
 
   function handleCellMouseEnter(e: React.MouseEvent<HTMLDivElement>, date: Date, minutes: number) {
@@ -61,9 +76,46 @@ export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, col
     <section className="habit-panel">
       <header className="habit-panel-heading">
         <h2 className="habit-panel-title">{panelInfo.title}</h2>
+        <div className="habit-summary-row">
+          <p className="habit-today-value" aria-live="polite">
+            Hoy: {formatHabitValue(todayValue, unit)}
+          </p>
+          <div className="color-legend" aria-label="Leyenda de colores">
+            {themedColorScale.colors.map((color, idx) => (
+              <div key={idx} className="legend-item">
+                <span className="legend-swatch" style={{ backgroundColor: color }} />
+                <span className="legend-label">{getLegendLabel(idx)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
         <p className="habit-panel-description">{panelInfo.description}</p>
       </header>
-      <div className="habit-grid-panel">
+
+      <div className="quick-add-list">
+        {quickAddValues.slice(0, 5).map((minutes, index) => (
+          <button
+            key={index}
+            type="button"
+            className="quick-add-button"
+            onClick={() => onQuickAdd(minutes)}
+            title={`Agregar ${formatHabitValue(minutes, unit)} al día de hoy (${formatDateKey(new Date())})`}
+            style={{ '--quick-add-hover-color': getCellColor(todayValue + minutes, themedColorScale) } as CSSProperties}
+          >
+            +{formatHabitValue(minutes, unit)}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="quick-add-button reset-day-button"
+          onClick={onResetToday}
+          title="Reiniciar el registro de hoy"
+          style={{ '--quick-add-hover-color': getCellColor(0, themedColorScale) } as CSSProperties}
+        >
+          Reset Today
+        </button>
+      </div>
+
       <div className="grid-scroll">
         <div className="grid-card">
           <div className="grid-layout">
@@ -101,33 +153,12 @@ export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, col
         </div>
       </div>
 
-      <div className="quick-add-list">
-        {quickAddValues.slice(0, 5).map((minutes, index) => (
-          <button
-            key={index}
-            type="button"
-            className="quick-add-button"
-            onClick={() => onQuickAdd(minutes)}
-            title={`Agregar ${formatHabitValue(minutes, unit)} al día de hoy (${formatDateKey(new Date())})`}
-          >
-            +{formatHabitValue(minutes, unit)}
-          </button>
-        ))}
-      </div>
-
-      <div className="color-legend" aria-label="Leyenda de colores">
-        {themedColorScale.colors.map((color, idx) => (
-          <span key={idx} className="legend-swatch" style={{ backgroundColor: color }} />
-        ))}
-      </div>
-
       {tooltip && (
         <div className="habit-tooltip" style={{ left: tooltip.x, top: tooltip.y - 8 }}>
           {tooltip.text}
           <span className="tooltip-arrow" />
         </div>
       )}
-      </div>
     </section>
   );
 }
