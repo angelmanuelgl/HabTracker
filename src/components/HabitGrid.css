@@ -4,8 +4,18 @@
   color: var(--text-primary);
 }
 
+.grid-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  background: var(--bg-surface);
+}
+
 .habit-panel-heading {
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .habit-panel-title {
@@ -13,14 +23,6 @@
   color: var(--text-primary);
   font-size: 1rem;
   font-weight: 600;
-}
-
-.habit-summary-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
 }
 
 .habit-today-value {
@@ -44,63 +46,43 @@
   line-clamp: 3;
 }
 
-.color-legend {
+.habit-overview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.habit-overview-info {
   display: flex;
-  align-items: center;
-  flex-direction: row;
-  flex-wrap: wrap;
+  min-width: 0;
+  flex-direction: column;
   gap: 8px;
 }
 
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 13px;
-  line-height: 13px;
-}
-
-.legend-swatch {
-  display: block;
-  width: 12px;
-  height: 12px;
-  flex: 0 0 12px;
-  border: 1px solid var(--cell-outline);
-  border-radius: 2px;
-}
-
-.legend-label {
-  color: var(--text-muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
-.quick-add-list {
+.grid-main-row {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
-.quick-add-button {
-  padding: 4px 10px;
+.habit-grid-frame {
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  overflow: hidden;
   border: 1px solid var(--border-default);
-  border-radius: 6px;
+  border-radius: 7px;
   background: var(--bg-subtle);
-  color: var(--text-primary);
-  font-size: 10px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
 }
 
-.quick-add-button:hover {
-  background: var(--quick-add-hover-color, var(--button-hover));
-}
-
-.reset-day-button {
-  border-style: dashed;
+.habit-grid-matrix {
+  flex: 1 1 auto;
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .grid-scroll {
@@ -109,15 +91,6 @@
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-gutter: stable;
-}
-
-.grid-card {
-  display: inline-block;
-  width: max-content;
-  padding: 16px;
-  border: 1px solid var(--border-default);
-  border-radius: 8px;
-  background: var(--bg-surface);
 }
 
 .grid-layout {
@@ -152,6 +125,7 @@
 
 .month-labels {
   display: grid;
+  grid-auto-columns: 13px;
   gap: 3px;
   height: 20px;
   color: var(--text-muted);
@@ -189,6 +163,80 @@
   outline-offset: 1px;
 }
 
+.quick-add-list {
+  display: flex;
+  width: 78px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.quick-add-label {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.quick-add-button {
+  width: 78px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 3px 5px;
+  overflow: hidden;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quick-add-button:hover {
+  background: var(--quick-add-hover-color, var(--button-hover));
+}
+
+.reset-day-button {
+  border-style: dashed;
+}
+
+.color-legend {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 13px;
+  line-height: 13px;
+}
+
+.legend-swatch {
+  display: block;
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  border: 1px solid var(--cell-outline);
+  border-radius: 2px;
+}
+
+.legend-label {
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.8;
+  white-space: nowrap;
+}
+
 .habit-tooltip {
   position: fixed;
   z-index: 1000;
@@ -221,13 +269,26 @@
 }
 
 @media (max-width: 480px) {
-  .habit-summary-row {
-    align-items: flex-start;
-    gap: 6px 10px;
+  .grid-card {
+    padding: 12px;
   }
 
-  .color-legend {
-    column-gap: 6px;
+  .habit-overview-row {
+    grid-template-columns: minmax(0, 1fr) 72px;
+    gap: 8px;
+  }
+
+  .quick-add-list {
+    width: 72px;
+    flex: 0 0 72px;
+  }
+
+  .quick-add-button {
+    width: 72px;
+  }
+
+  .habit-grid-frame {
+    padding: 7px;
   }
 }
 

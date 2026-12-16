@@ -6,7 +6,6 @@ import { COLOR_SCALES } from './constants/scales';
 import { DEMO_HABITS } from './constants/demoHabits';
 import { addDays, alignToWeekStart, formatDateKey, MONTH_NAMES, DAY_NAMES } from './utils/datesAndTime';
 import type { CustomUnit, HabitDay, HabitLog } from './types/habit';
-import habTraLogo from './assets/icon.svg';
 
 
 function generateMockLogs(startDate: Date, totalDays: number): HabitLog[] {
@@ -306,30 +305,30 @@ function HabitHome() {
         </div>
       </div>
 
-      <section className="habit-section" aria-label="Tiempo de enfoque">
-        <HabitGrid
-          panelInfo={{
-            title: 'Tiempo de enfoque',
-            description: 'Registra tus minutos de enfoque por día. Haz clic en una celda para sumar tiempo.',
-          }}
-          weeks={weeks}
-          monthLabels={monthLabels}
-          orderedDayLabels={orderedDayLabels}
-          colorScale={COLOR_SCALES}
-          unit={habitUnit}
-          isDark={theme !== 'light-default'}
-          todayValue={todayValue}
-          quickAddValues={valoresPersonalizados}
-          onCellClick={handleCellClick}
-          onQuickAdd={handleAddMinutesToday}
-          onResetToday={handleResetToday}
-        />
-      </section>
-
-      <section className="demo-section">
-        <h2 className="section-title">Paneles de prueba</h2>
+      <div className="habit-panels-grid">
+        <h2 className="section-title">Paneles de hábitos</h2>
+        <section className="habit-panel-item">
+          <HabitGrid
+            panelInfo={{
+              title: 'Tiempo de enfoque',
+              description: 'Registra tus minutos de enfoque por día. Haz clic en una celda para sumar tiempo.',
+            }}
+            weeks={weeks}
+            monthLabels={monthLabels}
+            orderedDayLabels={orderedDayLabels}
+            colorScale={COLOR_SCALES}
+            unit={habitUnit}
+            logs={logs}
+            isDark={theme !== 'light-default'}
+            todayValue={todayValue}
+            quickAddValues={valoresPersonalizados}
+            onCellClick={handleCellClick}
+            onQuickAdd={handleAddMinutesToday}
+            onResetToday={handleResetToday}
+          />
+        </section>
         {DEMO_HABITS.map((habit) => (
-          <section key={habit.id} className="demo-habit-section">
+          <section key={habit.id} className="habit-panel-item">
             <HabitGrid
               panelInfo={habit.panelInfo}
               weeks={demoWeeks[habit.id]}
@@ -337,6 +336,7 @@ function HabitHome() {
               orderedDayLabels={orderedDayLabels}
               colorScale={habit.colorScale}
               unit={habit.unit}
+              logs={demoLogs[habit.id] || []}
               isDark={theme !== 'light-default'}
               todayValue={demoTodayValues[habit.id] ?? 0}
               quickAddValues={habit.quickAddValues}
@@ -346,7 +346,7 @@ function HabitHome() {
             />
           </section>
         ))}
-      </section>
+      </div>
     </main>
   );
 }

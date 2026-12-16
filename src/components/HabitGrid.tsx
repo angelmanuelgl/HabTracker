@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { DAY_NAMES, MONTH_NAMES, formatDateKey, formatHabitValue, getCellColor } from '../utils/datesAndTime';
-import type { ColorScale, CustomUnit, HabitDay, HabitPanelInfo, MonthLabel } from '../types/habit';
+import type { ColorScale, CustomUnit, HabitDay, HabitLog, HabitPanelInfo, MonthLabel } from '../types/habit';
+import { HabitStats } from './HabitStats';
 import './HabitGrid.css';
 
 export interface HabitCellMeta {
@@ -12,41 +13,40 @@ export interface HabitCellMeta {
   isDark: boolean;
 }
 
-export interface HabitGridProps {
-  panelInfo: HabitPanelInfo;
+export interface HabitGridMatrixProps {
   weeks: HabitDay[][];
   monthLabels: MonthLabel[];
   orderedDayLabels: string[];
   colorScale: ColorScale;
   unit: CustomUnit;
   isDark: boolean;
+  onCellClick: (dateKey: string, cellMeta?: HabitCellMeta) => void;
+}
+
+export interface HabitGridProps extends HabitGridMatrixProps {
+  panelInfo: HabitPanelInfo;
+  logs: HabitLog[];
   todayValue: number;
   quickAddValues?: number[];
-  onCellClick: (dateKey: string, cellMeta?: HabitCellMeta) => void;
   onQuickAdd: (minutes: number) => void;
   onResetToday: () => void;
 }
 
-export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, colorScale, unit, isDark, todayValue, quickAddValues = [], onCellClick, onQuickAdd, onResetToday }: HabitGridProps) {
+function getThemedColorScale(colorScale: ColorScale, isDark: boolean): ColorScale {
+  return {
+    ...colorScale,
+    colors: isDark ? [...colorScale.colors].reverse() : colorScale.colors,
+    emptyColor: 'var(--cell-empty)',
+  };
+}
+
+export function HabitGridMatrix({ weeks, monthLabels, orderedDayLabels, colorScale, unit, isDark, onCellClick }: HabitGridMatrixProps) {
   const [tooltip, setTooltip] = useState<{ text: string; x: number; y: number } | null>(null);
   const [hoverTimer, setHoverTimer] = useState<number | null>(null);
-  const cellColors = isDark ? [...colorScale.colors].reverse() : colorScale.colors;
-  const themedColorScale = { ...colorScale, colors: cellColors, emptyColor: 'var(--cell-empty)' };
+  const themedColorScale = getThemedColorScale(colorScale, isDark);
 
   function buildTooltipText(date: Date, minutes: number): string {
     return `${formatHabitValue(minutes, unit)} on ${DAY_NAMES[date.getDay()]}, ${MONTH_NAMES[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`;
-  }
-
-  function getLegendLabel(colorIndex: number): string {
-    const threshold = colorScale.thresholds[colorIndex];
-    if (threshold !== undefined) {
-      return `≤ ${formatHabitValue(Math.max(0, threshold - 1), unit)}`;
-    }
-
-    const lastThreshold = colorScale.thresholds[colorScale.thresholds.length - 1];
-    return lastThreshold === undefined
-      ? `≥ ${formatHabitValue(1, unit)}`
-      : `≥ ${formatHabitValue(lastThreshold, unit)}`;
   }
 
   function handleCellMouseEnter(e: React.MouseEvent<HTMLDivElement>, date: Date, minutes: number) {
@@ -73,92 +73,130 @@ export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, col
   }
 
   return (
-    <section className="habit-panel">
-      <header className="habit-panel-heading">
-        <h2 className="habit-panel-title">{panelInfo.title}</h2>
-        <div className="habit-summary-row">
-          <p className="habit-today-value" aria-live="polite">
-            Hoy: {formatHabitValue(todayValue, unit)}
-          </p>
-          <div className="color-legend" aria-label="Leyenda de colores">
-            {themedColorScale.colors.map((color, idx) => (
-              <div key={idx} className="legend-item">
-                <span className="legend-swatch" style={{ backgroundColor: color }} />
-                <span className="legend-label">{getLegendLabel(idx)}</span>
-              </div>
+    <div className="habit-grid-matrix">
+      <div className="grid-scroll">
+        <div className="grid-layout">
+          <div className="day-labels">
+            <div className="day-label-spacer" />
+            {orderedDayLabels.map((label, idx) => (
+              <div key={idx} className="day-label">{label}</div>
             ))}
           </div>
-        </div>
-        <p className="habit-panel-description">{panelInfo.description}</p>
-      </header>
-
-      <div className="quick-add-list">
-        {quickAddValues.slice(0, 5).map((minutes, index) => (
-          <button
-            key={index}
-            type="button"
-            className="quick-add-button"
-            onClick={() => onQuickAdd(minutes)}
-            title={`Agregar ${formatHabitValue(minutes, unit)} al día de hoy (${formatDateKey(new Date())})`}
-            style={{ '--quick-add-hover-color': getCellColor(todayValue + minutes, themedColorScale) } as CSSProperties}
-          >
-            +{formatHabitValue(minutes, unit)}
-          </button>
-        ))}
-        <button
-          type="button"
-          className="quick-add-button reset-day-button"
-          onClick={onResetToday}
-          title="Reiniciar el registro de hoy"
-          style={{ '--quick-add-hover-color': getCellColor(0, themedColorScale) } as CSSProperties}
-        >
-          Reset Today
-        </button>
-      </div>
-
-      <div className="grid-scroll">
-        <div className="grid-card">
-          <div className="grid-layout">
-            <div className="day-labels">
-              <div className="day-label-spacer" />
-              {orderedDayLabels.map((label, idx) => (
-                <div key={idx} className="day-label">{label}</div>
-              ))}
+          <div className="grid-data">
+            <div className="month-labels" style={{ gridTemplateColumns: `repeat(${weeks.length}, 13px)` }}>
+              {weeks.map((_, wIdx) => {
+                const found = monthLabels.find((month) => month.weekIndex === wIdx);
+                return <div key={wIdx} className="month-label">{found ? found.label : ''}</div>;
+              })}
             </div>
-            <div className="grid-data">
-              <div className="month-labels" style={{ gridTemplateColumns: `repeat(${weeks.length}, 13px)` }}>
-                {weeks.map((_, wIdx) => {
-                  const found = monthLabels.find((month) => month.weekIndex === wIdx);
-                  return <div key={wIdx} className="month-label">{found ? found.label : ''}</div>;
-                })}
-              </div>
-              <div className="week-columns">
-                {weeks.map((week, wIdx) => (
-                  <div key={wIdx} className="week-column">
-                    {week.map((day) => (
-                      <div
-                        key={day.dateKey}
-                        className="habit-cell"
-                        onClick={() => onCellClick(day.dateKey, { date: day.date, dateKey: day.dateKey, minutes: day.minutes, unit, isDark })}
-                        onMouseEnter={(event) => handleCellMouseEnter(event, day.date, day.minutes)}
-                        onMouseLeave={handleCellMouseLeave}
-                        style={{ backgroundColor: getCellColor(day.minutes, themedColorScale) }}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
+            <div className="week-columns">
+              {weeks.map((week, wIdx) => (
+                <div key={wIdx} className="week-column">
+                  {week.map((day) => (
+                    <div
+                      key={day.dateKey}
+                      className="habit-cell"
+                      onClick={() => onCellClick(day.dateKey, { date: day.date, dateKey: day.dateKey, minutes: day.minutes, unit, isDark })}
+                      onMouseEnter={(event) => handleCellMouseEnter(event, day.date, day.minutes)}
+                      onMouseLeave={handleCellMouseLeave}
+                      style={{ backgroundColor: getCellColor(day.minutes, themedColorScale) }}
+                    />
+                  ))}
+                </div>
+              ))}
             </div>
           </div>
         </div>
       </div>
-
       {tooltip && (
         <div className="habit-tooltip" style={{ left: tooltip.x, top: tooltip.y - 8 }}>
           {tooltip.text}
           <span className="tooltip-arrow" />
         </div>
       )}
+    </div>
+  );
+}
+
+export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, colorScale, unit, isDark, logs, todayValue, quickAddValues = [], onCellClick, onQuickAdd, onResetToday }: HabitGridProps) {
+  const themedColorScale = getThemedColorScale(colorScale, isDark);
+
+  function getLegendLabel(colorIndex: number): string {
+    const threshold = colorScale.thresholds[colorIndex];
+    if (threshold !== undefined) {
+      return `≤ ${formatHabitValue(Math.max(0, threshold - 1), unit)}`;
+    }
+
+    const lastThreshold = colorScale.thresholds[colorScale.thresholds.length - 1];
+    return lastThreshold === undefined
+      ? `≥ ${formatHabitValue(1, unit)}`
+      : `≥ ${formatHabitValue(lastThreshold, unit)}`;
+  }
+
+  return (
+    <section className="habit-panel">
+      <div className="grid-card">
+        <header className="habit-panel-heading">
+          <h2 className="habit-panel-title">{panelInfo.title}</h2>
+        </header>
+
+        <div className="habit-overview-row">
+          <div className="habit-overview-info">
+            <p className="habit-today-value" aria-live="polite">
+              Hoy: {formatHabitValue(todayValue, unit)}
+            </p>
+            <p className="habit-panel-description">{panelInfo.description}</p>
+            <HabitStats logs={logs} unit={unit} />
+          </div>
+          <div className="quick-add-list">
+            <span className="quick-add-label">Add today:</span>
+            {quickAddValues.slice(0, 5).map((minutes, index) => (
+              <button
+                key={index}
+                type="button"
+                className="quick-add-button"
+                onClick={() => onQuickAdd(minutes)}
+                title={`Agregar ${formatHabitValue(minutes, unit)} al día de hoy (${formatDateKey(new Date())})`}
+                style={{ '--quick-add-hover-color': getCellColor(todayValue + minutes, themedColorScale) } as CSSProperties}
+              >
+                +{formatHabitValue(minutes, unit)}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="quick-add-button reset-day-button"
+              onClick={onResetToday}
+              title="Reiniciar el registro de hoy"
+              style={{ '--quick-add-hover-color': getCellColor(0, themedColorScale) } as CSSProperties}
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <div className="habit-grid-frame">
+          <div className="grid-main-row">
+            <HabitGridMatrix
+              weeks={weeks}
+              monthLabels={monthLabels}
+              orderedDayLabels={orderedDayLabels}
+              colorScale={colorScale}
+              unit={unit}
+              isDark={isDark}
+              onCellClick={onCellClick}
+            />
+          </div>
+        </div>
+
+        <div className="color-legend" aria-label="Leyenda de colores">
+          {themedColorScale.colors.map((color, idx) => (
+            <div key={idx} className="legend-item">
+              <span className="legend-swatch" style={{ backgroundColor: color }} />
+              <span className="legend-label">{getLegendLabel(idx)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
