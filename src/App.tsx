@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import './App.css';
+import { AuthGate } from './loggin/AuthGate';
 import { HabitGrid } from './components/HabitGrid';
 import { COLOR_SCALES } from './constants/scales';
 import { DEMO_HABITS } from './constants/demoHabits';
 import { addDays, alignToWeekStart, formatDateKey, MONTH_NAMES, DAY_NAMES } from './utils/datesAndTime';
 import type { CustomUnit, HabitDay, HabitLog } from './types/habit';
+import habTraLogo from './assets/icon.svg';
+
 
 function generateMockLogs(startDate: Date, totalDays: number): HabitLog[] {
   const logs: HabitLog[] = [];
@@ -60,7 +63,7 @@ function getValueForDate(logs: HabitLog[], dateKey: string): number {
 
 type ThemeName = 'light-default' | 'dark-default' | 'soft-dark';
 
-export function App() {
+function HabitHome() {
   const [theme, setTheme] = useState<ThemeName>('light-default');
   const habitUnit: CustomUnit = { id: 'focus-time', kind: 'minutes', name: 'minutes' };
 
@@ -345,6 +348,14 @@ export function App() {
         ))}
       </section>
     </main>
+  );
+}
+
+export function App() {
+  return (
+    <AuthGate>
+      <HabitHome />
+    </AuthGate>
   );
 }
 
