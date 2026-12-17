@@ -8,6 +8,12 @@ import { addDays, alignToWeekStart, formatDateKey, MONTH_NAMES, DAY_NAMES } from
 import type { CustomUnit, HabitDay, HabitLog } from './types/habit';
 
 
+// === SUPABASE ===
+import { supabase } from './utils/supabase';
+// idk // 
+
+
+
 function generateMockLogs(startDate: Date, totalDays: number): HabitLog[] {
   const logs: HabitLog[] = [];
   for (let i = 0; i < totalDays; i++) {
@@ -63,13 +69,8 @@ function getValueForDate(logs: HabitLog[], dateKey: string): number {
 type ThemeName = 'light-default' | 'dark-default' | 'soft-dark';
 
 function HabitHome() {
-  const [theme, setTheme] = useState<ThemeName>('light-default');
-  const habitUnit: CustomUnit = { id: 'focus-time', kind: 'minutes', name: 'minutes' };
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-  }, [theme]);
-  // === VARIABLES DE CONFIGURACIÓN ===
+  // === === === === === ===  VARIABLES DE CONFIGURACION === === === === === === 
   // 0 = Sun, 1 = Mon, ..., 6 = Sat
   const [weekStartsOn, setWeekStartsOn] = useState<number>(0);
   // Cantidad de semanas a abarcar (53 cubre un año completo incluyendo bordes)
@@ -80,8 +81,65 @@ function HabitHome() {
     const start = addDays(today, -(52 * 7));
     return formatDateKey(start);
   });
+  const [theme, setTheme] = useState<ThemeName>('light-default');
+
+
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  
+
+  // === === === === === === TOMAR DE SUPABASE === === === === === === 
+  useEffect(() => {
+    async function cargarPreferencias() {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data } = await supabase
+        .from('profiles')
+        .select('week_starts_on, theme')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (typeof data?.week_starts_on === 'number') {
+        setWeekStartsOn(data.week_starts_on);
+      }
+       if (data?.theme) {
+        setTheme(data.theme as ThemeName);
+      }
+    }
+    cargarPreferencias();
+  }, []);
+
+  // === === === === === === FUNCIONES === === === === === === 
+  async function cambiarInicioSemana(nuevoDia: number) {
+    setWeekStartsOn(nuevoDia);
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    await supabase
+      .from('profiles')
+      .update({ week_starts_on: nuevoDia })
+      .eq('id', user.id);
+  }
+  async function cambiarTema(nuevoTema: ThemeName){
+    setTheme(nuevoTema);
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    await supabase
+      .from('profiles')
+      .update({ theme: nuevoTema })
+      .eq('id', user.id);
+  }
+  
+
 
   // Simulamos el arreglo de datos en minutos puros
+  const habitUnit: CustomUnit = { id: 'focus-time', kind: 'minutes', name: 'minutes' };
   const [logs, setLogs] = useState<HabitLog[]>(() => {
     const start = addDays(new Date(), -(60 * 7 * 3)); // 3 year atras para tener más datos
     return generateMockLogs(start, 65 * 7*3);
@@ -249,7 +307,10 @@ function HabitHome() {
         </div>
         <label className="theme-picker">
           <span>Tema</span>
-          <select value={theme} onChange={(event) => setTheme(event.target.value as ThemeName)}>
+          <select 
+            value={theme} 
+            onChange={(event) => cambiarTema(event.target.value as ThemeName)}
+          >
             <option value="light-default">Light Default</option>
             <option value="dark-default">Dark Default</option>
             <option value="soft-dark">Soft Dark</option>
@@ -260,21 +321,12 @@ function HabitHome() {
       <div className="app-controls">
         <label className="control-field">
           <span>Inicio semana:</span>
-          <select value={weekStartsOn} onChange={(event) => setWeekStartsOn(Number(event.target.value))}>
+          <select value={weekStartsOn} onChange={(event) => cambiarInicioSemana(Number(event.target.value))}>
             {DAY_NAMES.map((name, idx) => (
               <option key={name} value={idx}>{name}</option>
             ))}
           </select>
         </label>
-
-        <button
-          type="button"
-          className="year-button"
-          aria-pressed={selectedMode === 'rolling'}
-          onClick={handleRollingYearClick}
-        >
-          Last Rolling Year
-        </button>
 
         <div className="year-menu-container">
           <button
@@ -284,11 +336,19 @@ function HabitHome() {
             aria-expanded={isYearMenuOpen}
             onClick={() => setIsYearMenuOpen((prev) => !prev)}
           >
-            {typeof selectedMode === 'number' ? `Year: ${selectedMode} ▾` : 'Select Year ▾'}
+            {typeof selectedMode === 'number' ? `Year: ${selectedMode} ▾` : 'Last Rolling Year ▾'}
           </button>
 
           {isYearMenuOpen && (
             <div className="year-menu">
+              <button
+                type="button"
+                className="year-menu-item"
+                aria-current={selectedMode === 'rolling' ? 'true' : undefined}
+                onClick={handleRollingYearClick}
+              >
+                Last Rolling Year
+              </button>
               {availableYears.map((year) => (
                 <button
                   key={year}
