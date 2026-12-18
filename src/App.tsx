@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import './App.css';
 import { AuthGate } from './loggin/AuthGate';
 import { HabitGrid } from './components/HabitGrid';
+import { AddHabitPanel, unitFromHabitRow } from './components/AddHabitPanel';
 import { COLOR_SCALES } from './constants/scales';
 import { DEMO_HABITS } from './constants/demoHabits';
 import { addDays, alignToWeekStart, formatDateKey, MONTH_NAMES, DAY_NAMES } from './utils/datesAndTime';
-import type { CustomUnit, HabitDay, HabitLog } from './types/habit';
+import type { ColorScale, CustomUnit, HabitDay, HabitLog } from './types/habit';
+import type { Tables } from './types/database';
 
 
 // === SUPABASE ===
@@ -67,6 +69,7 @@ function getValueForDate(logs: HabitLog[], dateKey: string): number {
 }
 
 type ThemeName = 'light-default' | 'dark-default' | 'soft-dark';
+type SavedHabit = Tables<'habits'>;
 
 function HabitHome() {
 
@@ -82,6 +85,8 @@ function HabitHome() {
     return formatDateKey(start);
   });
   const [theme, setTheme] = useState<ThemeName>('light-default');
+  const [savedHabits, setSavedHabits] = useState<SavedHabit[]>([]);
+  const [savedHabitLogs, setSavedHabitLogs] = useState<Record<string, HabitLog[]>>({});
 
 
 
@@ -110,6 +115,46 @@ function HabitHome() {
       }
     }
     cargarPreferencias();
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadSavedHabits() {
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) return;
+
+      const { data: habits, error: habitsError } = await supabase
+        .from('habits')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('archived', false)
+        .order('sort_order', { ascending: true });
+
+      if (habitsError || !habits || !isMounted) return;
+      setSavedHabits(habits as SavedHabit[]);
+
+      if (habits.length === 0) {
+        setSavedHabitLogs({});
+        return;
+      }
+
+      const { data: logs, error: logsError } = await supabase
+        .from('habit_logs')
+        .select('habit_id, log_date, value')
+        .eq('user_id', user.id)
+        .in('habit_id', habits.map((habit) => habit.id));
+
+      if (logsError || !logs || !isMounted) return;
+      const logsByHabit: Record<string, HabitLog[]> = {};
+      for (const log of logs) {
+        (logsByHabit[log.habit_id] ??= []).push({ date: log.log_date, minutes: log.value });
+      }
+      setSavedHabitLogs(logsByHabit);
+    }
+
+    void loadSavedHabits();
+    return () => { isMounted = false; };
   }, []);
 
   // === === === === === === FUNCIONES === === === === === === 
@@ -269,6 +314,31 @@ function HabitHome() {
     }));
   }
 
+  function handleSavedHabitAdd(habitId: string, dateKey: string, value: number) {
+    setSavedHabitLogs((previous) => ({
+      ...previous,
+      [habitId]: addValueToLogs(previous[habitId] || [], dateKey, value),
+    }));
+  }
+
+  function handleSavedHabitResetToday(habitId: string) {
+    const resetDateKey = formatDateKey(new Date());
+    setSavedHabitLogs((previous) => ({
+      ...previous,
+      [habitId]: (previous[habitId] || []).filter((log) => log.date !== resetDateKey),
+    }));
+  }
+
+  function handleSavedHabitCreated(habit: SavedHabit) {
+    setSavedHabits((previous) => [...previous, habit]);
+    setSavedHabitLogs((previous) => ({ ...previous, [habit.id]: [] }));
+  }
+
+  function savedHabitColorScale(habit: SavedHabit): ColorScale {
+    const scale = habit.color_scale as unknown as ColorScale;
+    return Array.isArray(scale?.colors) && Array.isArray(scale?.thresholds) ? scale : COLOR_SCALES;
+  }
+
   // Lista de años disponibles para el mini menú (ej. desde 2022 hasta el año actual)
   const currentYear = new Date().getFullYear();
   const availableYears = Array.from({ length: 5 }, (_, i) => currentYear - i); // [2026, 2025, 2024, 2023, 2022]
@@ -367,7 +437,7 @@ function HabitHome() {
 
       <div className="habit-panels-grid">
         <h2 className="section-title">Paneles de hábitos</h2>
-        <section className="habit-panel-item">
+        {/* <section className="habit-panel-item">
           <HabitGrid
             panelInfo={{
               title: 'Tiempo de enfoque',
@@ -386,8 +456,8 @@ function HabitHome() {
             onQuickAdd={handleAddMinutesToday}
             onResetToday={handleResetToday}
           />
-        </section>
-        {DEMO_HABITS.map((habit) => (
+        </section> */}
+        {/* {DEMO_HABITS.map((habit) => (
           <section key={habit.id} className="habit-panel-item">
             <HabitGrid
               panelInfo={habit.panelInfo}
@@ -405,7 +475,39 @@ function HabitHome() {
               onResetToday={() => handleDemoResetToday(habit.id)}
             />
           </section>
-        ))}
+        ))} */}
+        {savedHabits.map((habit) => {
+          const unit = unitFromHabitRow(habit);
+          const habitLogs = savedHabitLogs[habit.id] || [];
+          const quickAddValues = habit.quick_add_values.length > 0 ? habit.quick_add_values : [1];
+          const description = habit.unit_kind === 'minutes'
+            ? 'Registra tus minutos por día.'
+            : habit.unit_kind === 'milli' && habit.unit_label
+              ? `Registra tus valores diarios en ${habit.unit_label}.`
+              : 'Registra tu progreso diario.';
+
+          return (
+            <section key={habit.id} className="habit-panel-item">
+              <HabitGrid
+                panelInfo={{ title: habit.name, description }}
+                weeks={buildWeeks(habitLogs, gridStartDate, numWeeks)}
+                monthLabels={monthLabels}
+                orderedDayLabels={orderedDayLabels}
+                colorScale={savedHabitColorScale(habit)}
+                unit={unit}
+                logs={habitLogs}
+                isDark={theme !== 'light-default'}
+                todayValue={getValueForDate(habitLogs, todayKey)}
+                quickAddValues={quickAddValues}
+                onCellClick={(dateKey) => handleSavedHabitAdd(habit.id, dateKey, quickAddValues[0] ?? 1)}
+                onQuickAdd={(value) => handleSavedHabitAdd(habit.id, formatDateKey(new Date()), value)}
+                onResetToday={() => handleSavedHabitResetToday(habit.id)}
+              />
+            </section>
+          );
+        })}
+        
+        <AddHabitPanel sortOrder={savedHabits.length} onCreated={handleSavedHabitCreated} />
       </div>
     </main>
   );

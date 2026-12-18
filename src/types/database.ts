@@ -66,6 +66,7 @@ export type Database = {
           color_scale: NonNullable<Json>
           created_at: string
           decimals: number
+          description: string | null
           id: string
           is_shared_with_teams: boolean
           name: string
@@ -86,6 +87,7 @@ export type Database = {
           color_scale?: NonNullable<Json>
           created_at?: string
           decimals?: number
+          description?: string | null
           id?: string
           is_shared_with_teams?: boolean
           name: string
@@ -105,6 +107,7 @@ export type Database = {
           color_scale?: NonNullable<Json>
           created_at?: string
           decimals?: number
+          description?: string | null
           id?: string
           is_shared_with_teams?: boolean
           name?: string

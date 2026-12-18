@@ -24,4 +24,11 @@ export const ORANGE_SCALE: ColorScale = {
   thresholds: [20, 45, 75, 120, 180],
 };
 
+export const PRESET_SCALES = {
+  githubGreen: { label: 'GitHub Green', scale: GITHUB_GREEN_SCALE },
+  oceanBlue: { label: 'Ocean Blue', scale: OCEAN_BLUE_SCALE },
+  purple: { label: 'Purple', scale: PURPLE_SCALE },
+  orange: { label: 'Orange', scale: ORANGE_SCALE },
+} as const;
+
 export const COLOR_SCALES = GITHUB_GREEN_SCALE;
