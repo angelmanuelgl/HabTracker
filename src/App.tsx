@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import './App.css';
 import { AuthGate } from './loggin/AuthGate';
 import { HabitGrid } from './components/HabitGrid';
-import { AddHabitPanel, unitFromHabitRow } from './components/AddHabitPanel';
+import { AddHabitPanel } from './components/AddHabitPanel';
+import { unitFromHabitRow } from './components/HabitEditorModal';
+import { HabitSettingsButton } from './components/HabitSettingsButton';
 import { COLOR_SCALES } from './constants/scales';
-import { DEMO_HABITS } from './constants/demoHabits';
 import { addDays, alignToWeekStart, formatDateKey, MONTH_NAMES, DAY_NAMES } from './utils/datesAndTime';
-import type { ColorScale, CustomUnit, HabitDay, HabitLog } from './types/habit';
+import type { ColorScale, HabitDay, HabitLog } from './types/habit';
 import type { Tables } from './types/database';
 
 
@@ -15,29 +16,6 @@ import { supabase } from './utils/supabase';
 // idk // 
 
 
-
-function generateMockLogs(startDate: Date, totalDays: number): HabitLog[] {
-  const logs: HabitLog[] = [];
-  for (let i = 0; i < totalDays; i++) {
-    if (Math.random() > 0.55) {
-      const current = addDays(startDate, i);
-      const randomMinutes = [15, 25, 45, 60, 90, 120, 150][Math.floor(Math.random() * 7)];
-      logs.push({ date: formatDateKey(current), minutes: randomMinutes });
-    }
-  }
-  return logs;
-}
-
-function generateExampleLogs(startDate: Date, totalDays: number, values: number[]): HabitLog[] {
-  const logs: HabitLog[] = [];
-  for (let i = 0; i < totalDays; i++) {
-    if (i % 3 !== 0) {
-      const current = addDays(startDate, i);
-      logs.push({ date: formatDateKey(current), minutes: values[(i + Math.floor(i / 7)) % values.length] });
-    }
-  }
-  return logs;
-}
 
 function buildWeeks(logs: HabitLog[], gridStartDate: Date, numWeeks: number): HabitDay[][] {
   const valueByDate: Record<string, number> = {};
@@ -87,6 +65,7 @@ function HabitHome() {
   const [theme, setTheme] = useState<ThemeName>('light-default');
   const [savedHabits, setSavedHabits] = useState<SavedHabit[]>([]);
   const [savedHabitLogs, setSavedHabitLogs] = useState<Record<string, HabitLog[]>>({});
+  const [isLoadingSavedHabits, setIsLoadingSavedHabits] = useState(true);
 
 
 
@@ -128,13 +107,14 @@ function HabitHome() {
         .from('habits')
         .select('*')
         .eq('user_id', user.id)
-        .eq('archived', false)
         .order('sort_order', { ascending: true });
 
       if (habitsError || !habits || !isMounted) return;
       setSavedHabits(habits as SavedHabit[]);
+      setIsLoadingSavedHabits(false);
 
-      if (habits.length === 0) {
+      const activeHabits = habits.filter((habit) => !habit.archived);
+      if (activeHabits.length === 0) {
         setSavedHabitLogs({});
         return;
       }
@@ -143,7 +123,7 @@ function HabitHome() {
         .from('habit_logs')
         .select('habit_id, log_date, value')
         .eq('user_id', user.id)
-        .in('habit_id', habits.map((habit) => habit.id));
+        .in('habit_id', activeHabits.map((habit) => habit.id));
 
       if (logsError || !logs || !isMounted) return;
       const logsByHabit: Record<string, HabitLog[]> = {};
@@ -183,40 +163,15 @@ function HabitHome() {
   
 
 
-  // Simulamos el arreglo de datos en minutos puros
-  const habitUnit: CustomUnit = { id: 'focus-time', kind: 'minutes', name: 'minutes' };
-  const [logs, setLogs] = useState<HabitLog[]>(() => {
-    const start = addDays(new Date(), -(60 * 7 * 3)); // 3 year atras para tener más datos
-    return generateMockLogs(start, 65 * 7*3);
-  });
-
-  // Datos de demostración independientes para los paneles con otras unidades.
-  const [demoLogs, setDemoLogs] = useState<Record<string, HabitLog[]>>(() => {
-    const start = addDays(new Date(), -(60 * 7 * 3));
-    return Object.fromEntries(DEMO_HABITS.map((habit) => [
-      habit.id,
-      generateExampleLogs(start, 65 * 7 * 3, habit.sampleValues),
-    ]));
-  });
-
   const todayKey = formatDateKey(new Date());
-  const todayValue = getValueForDate(logs, todayKey);
-  const demoTodayValues: Record<string, number> = {};
-  for (const habit of DEMO_HABITS) {
-    demoTodayValues[habit.id] = getValueForDate(demoLogs[habit.id] || [], todayKey);
-  }
 
   // Calculamos el día exacto de la esquina superior izquierda (fila 0, columna 0)
   const [y, m, d] = firstWeekDateStr.split('-').map(Number);
   const rawStartDate = new Date(y, (m || 1) - 1, d || 1);
   const gridStartDate = alignToWeekStart(rawStartDate, weekStartsOn);
 
-  // Construimos la matriz principal y las matrices de muestra con el mismo calendario.
-  const weeks = buildWeeks(logs, gridStartDate, numWeeks);
-  const demoWeeks: Record<string, HabitDay[][]> = {};
-  for (const habit of DEMO_HABITS) {
-    demoWeeks[habit.id] = buildWeeks(demoLogs[habit.id] || [], gridStartDate, numWeeks);
-  }
+  // Usamos un calendario vacío para obtener las mismas columnas de fecha en todos los hábitos.
+  const weeks = buildWeeks([], gridStartDate, numWeeks);
   // y etiquetas de meses dinámicas
   //  Calcular las etiquetas de meses justo en la semana donde empieza cada mes
   const monthLabels: { weekIndex: number; label: string }[] = [];
@@ -256,64 +211,6 @@ function HabitHome() {
     return  DAY_NAMES[dayIndex];
   });
 
-  // Al hacer clic en una celda sumamos +30 min (o reiniciamos si pasa de 180) para probar interacción
-  function handleCellClick(dateKey: string) {
-    setLogs((prev) => {
-      const existing = prev.find((item) => item.date === dateKey);
-      if (!existing) {
-        return [...prev, { date: dateKey, minutes: 30 }];
-      }
-      const nextMinutes = existing.minutes >= 180 ? 0 : existing.minutes + 30;
-      if (nextMinutes === 0) {
-        return prev.filter((item) => item.date !== dateKey);
-      }
-      return prev.map((item) =>
-        item.date === dateKey ? { ...item, minutes: nextMinutes } : item
-      );
-    });
-  }
-
-  // Arreglo de 1 a 5 valores en minutos puros (cada panel/hábito tendrá el suyo)
-  const [valoresPersonalizados] = useState<number[]>([15, 30, 45, 60]);
-
-  // Suma los minutos elegidos directamente a la fecha de HOY
-  function handleAddMinutesToday(minutesToAdd: number) {
-    const todayKey = formatDateKey(new Date());
-
-    setLogs((prev) => {
-      const existing = prev.find((item) => item.date === todayKey);
-      if (!existing) {
-        return [...prev, { date: todayKey, minutes: minutesToAdd }];
-      }
-      return prev.map((item) =>
-        item.date === todayKey
-          ? { ...item, minutes: item.minutes + minutesToAdd }
-          : item
-      );
-    });
-  }
-
-
-  function handleDemoAdd(habitId: string, dateKey: string, value: number) {
-    setDemoLogs((prev) => ({
-      ...prev,
-      [habitId]: addValueToLogs(prev[habitId] || [], dateKey, value),
-    }));
-  }
-
-  function handleResetToday() {
-    const resetDateKey = formatDateKey(new Date());
-    setLogs((prev) => prev.filter((log) => log.date !== resetDateKey));
-  }
-
-  function handleDemoResetToday(habitId: string) {
-    const resetDateKey = formatDateKey(new Date());
-    setDemoLogs((prev) => ({
-      ...prev,
-      [habitId]: (prev[habitId] || []).filter((log) => log.date !== resetDateKey),
-    }));
-  }
-
   function handleSavedHabitAdd(habitId: string, dateKey: string, value: number) {
     setSavedHabitLogs((previous) => ({
       ...previous,
@@ -332,6 +229,10 @@ function HabitHome() {
   function handleSavedHabitCreated(habit: SavedHabit) {
     setSavedHabits((previous) => [...previous, habit]);
     setSavedHabitLogs((previous) => ({ ...previous, [habit.id]: [] }));
+  }
+
+  function handleSavedHabitUpdated(habit: SavedHabit) {
+    setSavedHabits((previous) => previous.map((item) => item.id === habit.id ? habit : item));
   }
 
   function savedHabitColorScale(habit: SavedHabit): ColorScale {
@@ -437,59 +338,16 @@ function HabitHome() {
 
       <div className="habit-panels-grid">
         <h2 className="section-title">Paneles de hábitos</h2>
-        {/* <section className="habit-panel-item">
-          <HabitGrid
-            panelInfo={{
-              title: 'Tiempo de enfoque',
-              description: 'Registra tus minutos de enfoque por día. Haz clic en una celda para sumar tiempo.',
-            }}
-            weeks={weeks}
-            monthLabels={monthLabels}
-            orderedDayLabels={orderedDayLabels}
-            colorScale={COLOR_SCALES}
-            unit={habitUnit}
-            logs={logs}
-            isDark={theme !== 'light-default'}
-            todayValue={todayValue}
-            quickAddValues={valoresPersonalizados}
-            onCellClick={handleCellClick}
-            onQuickAdd={handleAddMinutesToday}
-            onResetToday={handleResetToday}
-          />
-        </section> */}
-        {/* {DEMO_HABITS.map((habit) => (
-          <section key={habit.id} className="habit-panel-item">
-            <HabitGrid
-              panelInfo={habit.panelInfo}
-              weeks={demoWeeks[habit.id]}
-              monthLabels={monthLabels}
-              orderedDayLabels={orderedDayLabels}
-              colorScale={habit.colorScale}
-              unit={habit.unit}
-              logs={demoLogs[habit.id] || []}
-              isDark={theme !== 'light-default'}
-              todayValue={demoTodayValues[habit.id] ?? 0}
-              quickAddValues={habit.quickAddValues}
-              onCellClick={(dateKey) => handleDemoAdd(habit.id, dateKey, habit.quickAddValues[0] ?? 1)}
-              onQuickAdd={(value) => handleDemoAdd(habit.id, formatDateKey(new Date()), value)}
-              onResetToday={() => handleDemoResetToday(habit.id)}
-            />
-          </section>
-        ))} */}
-        {savedHabits.map((habit) => {
+        {savedHabits.filter((habit) => !habit.archived).map((habit) => {
           const unit = unitFromHabitRow(habit);
           const habitLogs = savedHabitLogs[habit.id] || [];
           const quickAddValues = habit.quick_add_values.length > 0 ? habit.quick_add_values : [1];
-          const description = habit.unit_kind === 'minutes'
-            ? 'Registra tus minutos por día.'
-            : habit.unit_kind === 'milli' && habit.unit_label
-              ? `Registra tus valores diarios en ${habit.unit_label}.`
-              : 'Registra tu progreso diario.';
 
           return (
             <section key={habit.id} className="habit-panel-item">
               <HabitGrid
-                panelInfo={{ title: habit.name, description }}
+                panelInfo={{ title: habit.name, description: habit.description ?? '' }}
+                settingsButton={<HabitSettingsButton habit={habit} onSaved={handleSavedHabitUpdated} />}
                 weeks={buildWeeks(habitLogs, gridStartDate, numWeeks)}
                 monthLabels={monthLabels}
                 orderedDayLabels={orderedDayLabels}
@@ -506,8 +364,9 @@ function HabitHome() {
             </section>
           );
         })}
-        
-        <AddHabitPanel sortOrder={savedHabits.length} onCreated={handleSavedHabitCreated} />
+        {!isLoadingSavedHabits && savedHabits.length < 6 && (
+          <AddHabitPanel sortOrder={savedHabits.length} onCreated={handleSavedHabitCreated} />
+        )}
       </div>
     </main>
   );

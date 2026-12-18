@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { DAY_NAMES, MONTH_NAMES, formatDateKey, formatHabitValue, getCellColor } from '../utils/datesAndTime';
 import type { ColorScale, CustomUnit, HabitDay, HabitLog, HabitPanelInfo, MonthLabel } from '../types/habit';
 import { HabitStats } from './HabitStats';
@@ -25,6 +25,7 @@ export interface HabitGridMatrixProps {
 
 export interface HabitGridProps extends HabitGridMatrixProps {
   panelInfo: HabitPanelInfo;
+  settingsButton?: ReactNode;
   logs: HabitLog[];
   todayValue: number;
   quickAddValues?: number[];
@@ -118,7 +119,7 @@ export function HabitGridMatrix({ weeks, monthLabels, orderedDayLabels, colorSca
   );
 }
 
-export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, colorScale, unit, isDark, logs, todayValue, quickAddValues = [], onCellClick, onQuickAdd, onResetToday }: HabitGridProps) {
+export function HabitGrid({ panelInfo, settingsButton, weeks, monthLabels, orderedDayLabels, colorScale, unit, isDark, logs, todayValue, quickAddValues = [], onCellClick, onQuickAdd, onResetToday }: HabitGridProps) {
   const themedColorScale = getThemedColorScale(colorScale, isDark);
 
   function getLegendLabel(colorIndex: number): string {
@@ -137,7 +138,10 @@ export function HabitGrid({ panelInfo, weeks, monthLabels, orderedDayLabels, col
     <section className="habit-panel">
       <div className="grid-card">
         <header className="habit-panel-heading">
-          <h2 className="habit-panel-title">{panelInfo.title}</h2>
+          <div className="habit-panel-title-row">
+            <h2 className="habit-panel-title">{panelInfo.title}</h2>
+            {settingsButton}
+          </div>
         </header>
 
         <div className="habit-overview-row">

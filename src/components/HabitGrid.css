@@ -18,11 +18,44 @@
   margin-bottom: 10px;
 }
 
+.habit-panel-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .habit-panel-title {
   margin: 0 0 6px;
   color: var(--text-primary);
   font-size: 1rem;
   font-weight: 600;
+}
+
+.habit-settings-button {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  margin: -5px -5px 0 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.habit-settings-button:hover {
+  border-color: var(--border-default);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+.habit-settings-button svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }
 
 .habit-today-value {
