@@ -40,20 +40,20 @@ export function AuthGate({ children }: AuthGateProps) {
   async function handleGoogleLogin() {
     setAuthError(null);
     setIsSigningIn(true);
+    const shouldChooseAccount = sessionStorage.getItem('habtra:choose-google-account') === 'true';
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: window.location.origin },
+      options: {
+        redirectTo: window.location.origin,
+        ...(shouldChooseAccount ? { queryParams: { prompt: 'select_account' } } : {}),
+      },
     });
     if (error) {
       setAuthError(error.message);
       setIsSigningIn(false);
+    } else if (shouldChooseAccount) {
+      sessionStorage.removeItem('habtra:choose-google-account');
     }
-  }
-
-  async function handleLogout() {
-    setAuthError(null);
-    const { error } = await supabase.auth.signOut();
-    if (error) setAuthError(error.message);
   }
 
   if (loading) {
@@ -85,10 +85,6 @@ export function AuthGate({ children }: AuthGateProps) {
 
   return (
     <>
-      <div className="auth-accountbar">
-        <span>{session.user.email}</span>
-        <button type="button" onClick={handleLogout}>Cerrar sesión</button>
-      </div>
       {authError && <p className="auth-inline-error" role="alert">{authError}</p>}
       {children}
     </>

@@ -139,6 +139,7 @@ export type Database = {
           display_name: string | null
           id: string
           theme: string
+          timezone: string
           updated_at: string
           username: string | null
           week_starts_on: number
@@ -150,6 +151,7 @@ export type Database = {
           display_name?: string | null
           id: string
           theme?: string
+          timezone?: string
           updated_at?: string
           username?: string | null
           week_starts_on?: number
@@ -160,6 +162,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           theme?: string
+          timezone?: string
           updated_at?: string
           username?: string | null
           week_starts_on?: number

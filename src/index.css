@@ -2,6 +2,11 @@
   box-sizing: border-box;
 }
 
+:root {
+  --font-body: 'Mona Sans Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+  --font-emphasis: 'Manrope Variable', 'Avenir Next', sans-serif;
+}
+
 :root,
 :root[data-theme="light-default"] {
   color-scheme: light;
@@ -68,7 +73,18 @@ body,
 body {
   background: var(--bg-page);
   color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
   transition: background-color 150ms ease, color 150ms ease;
+}
+
+h1,
+h2,
+h3,
+.habit-stat-value {
+  font-family: var(--font-emphasis);
 }
 
 button,

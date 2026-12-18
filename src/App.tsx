@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 import { AuthGate } from './loggin/AuthGate';
+import { AppTopBar, type AppTheme } from './components/AppTopBar';
 import { HabitGrid } from './components/HabitGrid';
 import { AddHabitPanel } from './components/AddHabitPanel';
 import { unitFromHabitRow } from './components/HabitEditorModal';
@@ -46,7 +47,7 @@ function getValueForDate(logs: HabitLog[], dateKey: string): number {
   return logs.reduce((total, log) => log.date === dateKey ? total + log.minutes : total, 0);
 }
 
-type ThemeName = 'light-default' | 'dark-default' | 'soft-dark';
+type ThemeName = AppTheme;
 type SavedHabit = Tables<'habits'>;
 
 function HabitHome() {
@@ -63,6 +64,7 @@ function HabitHome() {
     return formatDateKey(start);
   });
   const [theme, setTheme] = useState<ThemeName>('light-default');
+  const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const [savedHabits, setSavedHabits] = useState<SavedHabit[]>([]);
   const [savedHabitLogs, setSavedHabitLogs] = useState<Record<string, HabitLog[]>>({});
   const [isLoadingSavedHabits, setIsLoadingSavedHabits] = useState(true);
@@ -82,7 +84,7 @@ function HabitHome() {
 
       const { data } = await supabase
         .from('profiles')
-        .select('week_starts_on, theme')
+        .select('week_starts_on, theme, timezone')
         .eq('id', user.id)
         .maybeSingle();
 
@@ -91,6 +93,9 @@ function HabitHome() {
       }
        if (data?.theme) {
         setTheme(data.theme as ThemeName);
+      }
+      if (data?.timezone) {
+        setTimezone(data.timezone);
       }
     }
     cargarPreferencias();
@@ -158,6 +163,18 @@ function HabitHome() {
     await supabase
       .from('profiles')
       .update({ theme: nuevoTema })
+      .eq('id', user.id);
+  }
+
+  async function cambiarZonaHoraria(nuevaZona: string) {
+    setTimezone(nuevaZona);
+
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return;
+
+    await supabase
+      .from('profiles')
+      .update({ timezone: nuevaZona })
       .eq('id', user.id);
   }
   
@@ -245,7 +262,6 @@ function HabitHome() {
   const availableYears = Array.from({ length: 5 }, (_, i) => currentYear - i); // [2026, 2025, 2024, 2023, 2022]
 
   // Estado para abrir/cerrar el mini menú y saber qué modo está activo
-  const [isYearMenuOpen, setIsYearMenuOpen] = useState<boolean>(false);
   const [selectedMode, setSelectedMode] = useState<'rolling' | number>('rolling');
 
   // Función onClick al elegir un año del mini menú
@@ -253,7 +269,6 @@ function HabitHome() {
     setFirstWeekDateStr(`${year}-01-01`);
     setNumWeeks(53);
     setSelectedMode(year);
-    setIsYearMenuOpen(false); // Cierra el mini menú al seleccionar
   }
 
   // Función onClick para volver al último año móvil
@@ -262,79 +277,34 @@ function HabitHome() {
     setFirstWeekDateStr(formatDateKey(start));
     setNumWeeks(53);
     setSelectedMode('rolling');
-    setIsYearMenuOpen(false);
+  }
+
+  function handlePeriodChange(mode: 'rolling' | number) {
+    if (mode === 'rolling') handleRollingYearClick();
+    else handleSelectYear(mode);
   }
 
   return (
-    <main className="app-shell">
-      <header className="app-header">
-        <div>
-          <h1 className="app-title">HabTra</h1>
+    <>
+      <AppTopBar
+        theme={theme}
+        onThemeChange={cambiarTema}
+        weekStartsOn={weekStartsOn}
+        onWeekStartsOnChange={cambiarInicioSemana}
+        timezone={timezone}
+        onTimezoneChange={cambiarZonaHoraria}
+        selectedMode={selectedMode}
+        availableYears={availableYears}
+        onPeriodChange={handlePeriodChange}
+      />
+      <main className="app-shell">
+        <header className="app-header">
           <p className="app-description">
             Aplicación web de seguimiento de hábitos con visualización tipo matriz de contribuciones (estilo GitHub / Codeforces), 
             pensada inicialmente para la comunidad de programación competitiva.
             {/* Diseñada para escalar hacia equipos compartidos (teams), aplicación móvil y un ecosistema multi-app con cuenta unificada. */}
           </p>
-        </div>
-        <label className="theme-picker">
-          <span>Tema</span>
-          <select 
-            value={theme} 
-            onChange={(event) => cambiarTema(event.target.value as ThemeName)}
-          >
-            <option value="light-default">Light Default</option>
-            <option value="dark-default">Dark Default</option>
-            <option value="soft-dark">Soft Dark</option>
-          </select>
-        </label>
-      </header>
-
-      <div className="app-controls">
-        <label className="control-field">
-          <span>Inicio semana:</span>
-          <select value={weekStartsOn} onChange={(event) => cambiarInicioSemana(Number(event.target.value))}>
-            {DAY_NAMES.map((name, idx) => (
-              <option key={name} value={idx}>{name}</option>
-            ))}
-          </select>
-        </label>
-
-        <div className="year-menu-container">
-          <button
-            type="button"
-            className="year-button"
-            aria-pressed={typeof selectedMode === 'number'}
-            aria-expanded={isYearMenuOpen}
-            onClick={() => setIsYearMenuOpen((prev) => !prev)}
-          >
-            {typeof selectedMode === 'number' ? `Year: ${selectedMode} ▾` : 'Last Rolling Year ▾'}
-          </button>
-
-          {isYearMenuOpen && (
-            <div className="year-menu">
-              <button
-                type="button"
-                className="year-menu-item"
-                aria-current={selectedMode === 'rolling' ? 'true' : undefined}
-                onClick={handleRollingYearClick}
-              >
-                Last Rolling Year
-              </button>
-              {availableYears.map((year) => (
-                <button
-                  key={year}
-                  type="button"
-                  className="year-menu-item"
-                  aria-current={selectedMode === year ? 'true' : undefined}
-                  onClick={() => handleSelectYear(year)}
-                >
-                  {year}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+        </header>
 
       <div className="habit-panels-grid">
         <h2 className="section-title">Paneles de hábitos</h2>
@@ -368,7 +338,8 @@ function HabitHome() {
           <AddHabitPanel sortOrder={savedHabits.length} onCreated={handleSavedHabitCreated} />
         )}
       </div>
-    </main>
+      </main>
+    </>
   );
 }
 
