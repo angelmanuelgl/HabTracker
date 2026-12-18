@@ -1,0 +1,53 @@
+.habit-sort-modal {
+  width: min(100%, 430px);
+}
+
+.habit-sort-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habit-sort-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+}
+
+.habit-sort-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+
+.habit-sort-name small {
+  color: var(--text-muted);
+}
+
+.habit-sort-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.habit-sort-actions button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: 5px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.habit-sort-actions button:disabled {
+  opacity: .4;
+  cursor: default;
+}

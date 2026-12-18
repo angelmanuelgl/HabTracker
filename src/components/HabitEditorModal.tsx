@@ -14,6 +14,7 @@ interface HabitEditorModalProps {
   sortOrder?: number;
   onClose: () => void;
   onSaved: (habit: HabitRow) => void;
+  onDelete?: (id: string) => Promise<void>;
 }
 
 const DEFAULT_QUICK_ADD_VALUES: Record<UnitKind, number[]> = {
@@ -96,7 +97,7 @@ function safeKind(value?: string): UnitKind {
   return value === 'count' || value === 'milli' ? value : 'minutes';
 }
 
-export function HabitEditorModal({ mode, habit, sortOrder = 0, onClose, onSaved }: HabitEditorModalProps) {
+export function HabitEditorModal({ mode, habit, sortOrder = 0, onClose, onSaved, onDelete }: HabitEditorModalProps) {
   const initialKind = safeKind(habit?.unit_kind);
   const initialScale = readColorScale(habit, initialKind);
   const [name, setName] = useState(habit?.name ?? '');
@@ -114,6 +115,7 @@ export function HabitEditorModal({ mode, habit, sortOrder = 0, onClose, onSaved 
   const [scalePreset, setScalePreset] = useState<ScalePreset>(habit ? identifyPreset(initialScale) : 'githubGreen');
   const [errorMessage, setErrorMessage] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   function handleUnitKindChange(nextKind: UnitKind) {
     setUnitKind(nextKind);
@@ -198,7 +200,7 @@ export function HabitEditorModal({ mode, habit, sortOrder = 0, onClose, onSaved 
         plural_label: unitKind === 'count' ? pluralLabel.trim() : null,
         unit_label: unitKind === 'milli' ? unitLabel.trim() : null,
         unit_mil_label: unitKind === 'milli' ? unitMilLabel.trim() : null,
-        color_scale: colorScale as unknown as Json,
+        color_scale: colorScale as unknown as NonNullable<Json>,
         decimals: unitKind === 'milli' ? parsedDecimals : 3,
         quick_add_values: quickAddValues,
       };
@@ -230,6 +232,39 @@ export function HabitEditorModal({ mode, habit, sortOrder = 0, onClose, onSaved 
     } finally {
       setIsSaving(false);
     }
+  }
+
+  async function handleDelete() {
+    if (!habit || !onDelete) return;
+    setIsSaving(true);
+    setErrorMessage('');
+    try {
+      await onDelete(habit.id);
+      onClose();
+    } catch (cause) {
+      setErrorMessage(cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string'
+        ? cause.message : 'No se pudo eliminar el hábito. Revisa sus registros antes de reintentar.');
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  if (confirmDelete && habit) {
+    return (
+      <div className="habit-modal-backdrop">
+        <section className="habit-modal habit-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-habit-title" aria-describedby="delete-habit-warning">
+          <header className="habit-modal-header"><h2 id="delete-habit-title">Eliminar hábito</h2></header>
+          <div className="habit-form">
+            <p id="delete-habit-warning">Se eliminarán permanentemente «{habit.name}» y todos sus registros. No se podrán recuperar.</p>
+            {errorMessage && <p className="habit-form-error" role="alert">{errorMessage}</p>}
+            <footer className="habit-form-actions">
+              <button type="button" className="habit-cancel-button" disabled={isSaving} onClick={() => { setConfirmDelete(false); setErrorMessage(''); }}>Cancelar</button>
+              <button type="button" className="habit-delete-button" disabled={isSaving} onClick={() => void handleDelete()}>{isSaving ? 'Eliminando…' : 'Confirmar eliminación'}</button>
+            </footer>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (
@@ -364,6 +399,9 @@ export function HabitEditorModal({ mode, habit, sortOrder = 0, onClose, onSaved 
           {errorMessage && <p className="habit-form-error" role="alert">{errorMessage}</p>}
 
           <footer className="habit-form-actions">
+            {mode === 'edit' && onDelete && (
+              <button type="button" className="habit-delete-button" disabled={isSaving} onClick={() => { setErrorMessage(''); setConfirmDelete(true); }}>Delete</button>
+            )}
             <button type="button" className="habit-cancel-button" onClick={onClose} disabled={isSaving}>Cancelar</button>
             <button type="submit" className="habit-save-button" disabled={isSaving}>{isSaving ? 'Guardando…' : 'Listo'}</button>
           </footer>

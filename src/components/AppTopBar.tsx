@@ -16,6 +16,7 @@ interface AppTopBarProps {
   selectedMode: 'rolling' | number;
   availableYears: number[];
   onPeriodChange: (mode: 'rolling' | number) => void;
+  onSortHabits: () => void;
 }
 
 const FALLBACK_TIMEZONES = [
@@ -48,7 +49,7 @@ interface AccountInfo {
   avatarUrl: string | null;
 }
 
-export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnChange, timezone, onTimezoneChange, selectedMode, availableYears, onPeriodChange }: AppTopBarProps) {
+export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnChange, timezone, onTimezoneChange, selectedMode, availableYears, onPeriodChange, onSortHabits }: AppTopBarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [account, setAccount] = useState<AccountInfo>({ name: 'Personal account', email: '', avatarUrl: null });
   const accountMenuRef = useRef<HTMLDivElement>(null);
@@ -184,6 +185,7 @@ export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnCh
               </select>
             </label>
 
+            <button type="button" className="profile-signout-button" onClick={() => { setIsMenuOpen(false); onSortHabits(); }}>Sort habits · Ordenar hábitos</button>
             <div className="profile-menu-divider" />
             <button type="button" className="profile-signout-button" onClick={signOut}>Sign out</button>
           </section>

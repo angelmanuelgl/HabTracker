@@ -26,3 +26,28 @@
   background: var(--accent-bg);
   color: var(--accent-text);
 }
+
+.add-habit-trigger-highlight {
+  border-color: var(--accent-border);
+  animation: add-habit-breathe 3s ease-in-out infinite;
+}
+
+.add-habit-trigger-highlight:hover,
+.add-habit-trigger-highlight:focus-visible {
+  animation: none;
+}
+
+@keyframes add-habit-breathe {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-border) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-border) 22%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .add-habit-trigger-highlight {
+    animation: none;
+  }
+}

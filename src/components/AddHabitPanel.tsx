@@ -7,15 +7,16 @@ type HabitRow = Tables<'habits'>;
 
 interface AddHabitPanelProps {
   sortOrder: number;
+  highlight?: boolean;
   onCreated: (habit: HabitRow) => void;
 }
 
-export function AddHabitPanel({ sortOrder, onCreated }: AddHabitPanelProps) {
+export function AddHabitPanel({ sortOrder, highlight = false, onCreated }: AddHabitPanelProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <section className="add-habit-panel">
-      <button type="button" className="add-habit-trigger" onClick={() => setIsOpen(true)}>
+      <button type="button" className={`add-habit-trigger${highlight && !isOpen ? ' add-habit-trigger-highlight' : ''}`} onClick={() => setIsOpen(true)}>
         <span aria-hidden="true">＋</span> Agregar nuevo hábito
       </button>
       {isOpen && (

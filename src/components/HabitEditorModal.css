@@ -247,6 +247,26 @@
   color: var(--accent-text);
 }
 
+.habit-form-actions .habit-delete-button {
+  margin-right: auto;
+  border-color: #cf4b48;
+  background: transparent;
+  color: #d84b47;
+}
+
+.habit-delete-button:hover {
+  background: color-mix(in srgb, #cf4b48 12%, var(--bg-surface));
+}
+
+.habit-confirm-modal {
+  width: min(100%, 430px);
+}
+
+.habit-confirm-modal .habit-form p {
+  margin: 0;
+  font-size: 14px;
+}
+
 .habit-form-actions button:disabled,
 .habit-modal-close:disabled {
   cursor: wait;

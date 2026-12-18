@@ -7,9 +7,10 @@ type HabitRow = Tables<'habits'>;
 interface HabitSettingsButtonProps {
   habit: HabitRow;
   onSaved: (habit: HabitRow) => void;
+  onDelete: (id: string) => Promise<void>;
 }
 
-export function HabitSettingsButton({ habit, onSaved }: HabitSettingsButtonProps) {
+export function HabitSettingsButton({ habit, onSaved, onDelete }: HabitSettingsButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -31,6 +32,7 @@ export function HabitSettingsButton({ habit, onSaved }: HabitSettingsButtonProps
           habit={habit}
           onClose={() => setIsOpen(false)}
           onSaved={onSaved}
+          onDelete={onDelete}
         />
       )}
     </>
