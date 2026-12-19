@@ -15,6 +15,7 @@ function HabitHome() {
   const [userId, setUserId] = useState<string | null>(null);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [weekStartsOn, setWeekStartsOn] = useState(0);
+  const [maxHabits, setMaxHabits] = useState<number | null>(null);
   const [theme, setTheme] = useState<AppTheme>('light-default');
   const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const [selectedMode, setSelectedMode] = useState<'rolling' | number>('rolling');
@@ -36,7 +37,7 @@ function HabitHome() {
       }
       setUserId(user.id);
       const { data, error } = await supabase.from('profiles')
-        .select('week_starts_on, theme, timezone').eq('id', user.id).maybeSingle();
+        .select('week_starts_on, theme, timezone, max_habits').eq('id', user.id).maybeSingle();
       if (!active) return;
       if (error) {
         setProfileError(error.message);
@@ -47,6 +48,7 @@ function HabitHome() {
       }
       if (data?.theme === 'light-default' || data?.theme === 'dark-default' || data?.theme === 'soft-dark') setTheme(data.theme);
       if (data?.timezone) setTimezone(data.timezone);
+      if (typeof data?.max_habits === 'number') setMaxHabits(data.max_habits);
     }
     void loadProfile().catch(() => { if (active) setProfileError('No se pudo cargar el perfil.'); });
     return () => { active = false; };
@@ -118,6 +120,7 @@ function HabitHome() {
         <HabitPanels
           habits={habits.activeHabits}
           totalHabits={habits.habits.length}
+          maxHabits={maxHabits}
           nextSortOrder={Math.max(-1, ...habits.habits.map((habit) => habit.sort_order)) + 1}
           calendar={calendar}
           today={today}

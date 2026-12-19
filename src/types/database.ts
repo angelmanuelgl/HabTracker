@@ -138,6 +138,7 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          max_habits: number
           theme: string
           timezone: string
           updated_at: string
@@ -150,6 +151,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id: string
+          max_habits?: number
           theme?: string
           timezone?: string
           updated_at?: string
@@ -161,6 +163,7 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          max_habits?: number
           theme?: string
           timezone?: string
           updated_at?: string

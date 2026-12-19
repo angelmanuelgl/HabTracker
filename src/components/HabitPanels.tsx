@@ -14,6 +14,7 @@ type Habit = Tables<'habits'>;
 interface HabitPanelsProps {
   habits: Habit[];
   totalHabits: number;
+  maxHabits: number | null;
   calendar: ReturnType<typeof buildHabitCalendar>;
   today: string;
   isDark: boolean;
@@ -122,7 +123,7 @@ export function HabitPanels(props: HabitPanelsProps) {
           </section>
         );
       })}
-      {!isLoading && !loadError && totalHabits < 6 && <AddHabitPanel sortOrder={props.nextSortOrder} highlight={totalHabits === 0} onCreated={props.onCreated} />}
+      {!isLoading && !loadError && props.maxHabits !== null && totalHabits < props.maxHabits && <AddHabitPanel sortOrder={props.nextSortOrder} highlight={totalHabits === 0} onCreated={props.onCreated} />}
       {editing && (
         <HabitValueEditor
           date={editing.date}
