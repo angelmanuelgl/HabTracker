@@ -66,3 +66,20 @@
 .habit-panels-menu-action:hover {
   border-color: var(--accent-border);
 }
+
+.habit-panels-menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-primary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.habit-panels-menu-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent-border);
+  cursor: pointer;
+}

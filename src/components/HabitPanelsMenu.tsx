@@ -8,9 +8,12 @@ interface HabitPanelsMenuProps {
   availableYears: number[];
   onPeriodChange: (mode: 'rolling' | number) => void;
   onSortHabits: () => void;
+  compactView: boolean;
+  compactSaving: boolean;
+  onCompactViewChange: (value: boolean) => void;
 }
 
-export function HabitPanelsMenu({ selectedMode, availableYears, onPeriodChange, onSortHabits }: HabitPanelsMenuProps) {
+export function HabitPanelsMenu({ selectedMode, availableYears, onPeriodChange, onSortHabits, compactView, compactSaving, onCompactViewChange }: HabitPanelsMenuProps) {
   const menu = useDismissibleDropdown();
   const menuId = useId();
 
@@ -42,6 +45,10 @@ export function HabitPanelsMenu({ selectedMode, availableYears, onPeriodChange, 
           <button type="button" className="habit-panels-menu-action" onClick={() => { menu.close(); onSortHabits(); }}>
             Sort habits · Ordenar hábitos
           </button>
+          <label className="habit-panels-menu-toggle">
+            <span>Vista compacta</span>
+            <input type="checkbox" role="switch" checked={compactView} disabled={compactSaving} onChange={(event) => onCompactViewChange(event.target.checked)} />
+          </label>
         </section>
       )}
     </div>

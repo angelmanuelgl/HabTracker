@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import './App.css';
 import { AuthGate } from './loggin/AuthGate';
-import { AppTopBar, type AppTheme } from './components/AppTopBar';
+import { AppTopBar } from './components/AppTopBar';
+import { APP_THEMES, isAppTheme, type AppTheme } from './constants/themes';
 import { HabitPanels } from './components/HabitPanels';
 import { SortHabitsModal } from './components/SortHabitsModal';
 import { deleteUserHabit, saveHabitOrder } from './services/habitsService';
@@ -20,6 +21,8 @@ function HabitHome() {
   const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const [selectedMode, setSelectedMode] = useState<'rolling' | number>('rolling');
   const [sortOpen, setSortOpen] = useState(false);
+  const [compactView, setCompactView] = useState<boolean | null>(null);
+  const [compactSaving, setCompactSaving] = useState(false);
   const today = useTodayKey(timezone);
   const calendar = useMemo(() => buildHabitCalendar(today, selectedMode, weekStartsOn), [today, selectedMode, weekStartsOn]);
   const habits = useHabits(userId);
@@ -37,7 +40,7 @@ function HabitHome() {
       }
       setUserId(user.id);
       const { data, error } = await supabase.from('profiles')
-        .select('week_starts_on, theme, timezone, max_habits').eq('id', user.id).maybeSingle();
+        .select('week_starts_on, theme, timezone, max_habits, compact_view').eq('id', user.id).maybeSingle();
       if (!active) return;
       if (error) {
         setProfileError(error.message);
@@ -46,9 +49,10 @@ function HabitHome() {
       if (typeof data?.week_starts_on === 'number' && data.week_starts_on >= 0 && data.week_starts_on <= 6) {
         setWeekStartsOn(data.week_starts_on);
       }
-      if (data?.theme === 'light-default' || data?.theme === 'dark-default' || data?.theme === 'soft-dark') setTheme(data.theme);
+      if (isAppTheme(data?.theme)) setTheme(data.theme);
       if (data?.timezone) setTimezone(data.timezone);
       if (typeof data?.max_habits === 'number') setMaxHabits(data.max_habits);
+      if (typeof data?.compact_view === 'boolean') setCompactView(data.compact_view);
     }
     void loadProfile().catch(() => { if (active) setProfileError('No se pudo cargar el perfil.'); });
     return () => { active = false; };
@@ -75,6 +79,25 @@ function HabitHome() {
   function changeTimezone(value: string) {
     setTimezone(value);
     void saveProfilePreference({ timezone: value });
+  }
+
+  async function changeCompactView(value: boolean) {
+    if (!userId || compactSaving || compactView === null) return;
+    const previous = compactView;
+    setCompactView(value);
+    setCompactSaving(true);
+    try {
+      const { error } = await supabase.from('profiles').update({ compact_view: value })
+        .eq('id', userId).select('compact_view').single();
+      if (error) throw error;
+      setProfileError(null);
+    } catch (cause: unknown) {
+      setCompactView(previous);
+      setProfileError(cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string'
+        ? cause.message : 'No se pudo guardar la vista compacta.');
+    } finally {
+      setCompactSaving(false);
+    }
   }
 
   async function deleteHabit(id: string) {
@@ -123,10 +146,13 @@ function HabitHome() {
           availableYears={availableYears}
           onPeriodChange={setSelectedMode}
           onSortHabits={() => setSortOpen(true)}
+          compactView={compactView ?? false}
+          compactSaving={!userId || compactView === null || compactSaving}
+          onCompactViewChange={(value) => void changeCompactView(value)}
           nextSortOrder={Math.max(-1, ...habits.habits.map((habit) => habit.sort_order)) + 1}
           calendar={calendar}
           today={today}
-          isDark={theme !== 'light-default'}
+          isDark={APP_THEMES[theme].isDark}
           visibleIndex={logs.visibleIndex}
           historyIndex={logs.historyIndex}
           isLoading={!userId || habits.isLoading || logs.isLoading}

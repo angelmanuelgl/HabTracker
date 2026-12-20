@@ -254,8 +254,8 @@
 }
 
 .profile-signout-button:hover {
-  border-color: #f85149;
-  color: #f85149;
+  border-color: var(--danger-border);
+  color: var(--danger-text);
 }
 
 @media (max-width: 520px) {

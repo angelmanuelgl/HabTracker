@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useDismissibleDropdown } from '../hooks/useDismissibleDropdown';
+import { APP_THEMES, type AppTheme } from '../constants/themes';
 import { DAY_NAMES } from '../utils/datesAndTime';
 import { supabase } from '../utils/supabase';
 import habTraLogo from '../assets/icon.svg';
 import './AppTopBar.css';
 import './Dropdown.css';
-
-export type AppTheme = 'light-default' | 'dark-default' | 'soft-dark';
 
 interface AppTopBarProps {
   theme: AppTheme;
@@ -132,9 +131,12 @@ export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnCh
 
             <fieldset className="profile-setting-group">
               <legend>Theme</legend>
-              <label><input type="radio" name="app-theme" value="light-default" checked={theme === 'light-default'} onChange={() => onThemeChange('light-default')} /> Light Default</label>
-              <label><input type="radio" name="app-theme" value="dark-default" checked={theme === 'dark-default'} onChange={() => onThemeChange('dark-default')} /> Dark Default</label>
-              <label><input type="radio" name="app-theme" value="soft-dark" checked={theme === 'soft-dark'} onChange={() => onThemeChange('soft-dark')} /> Soft Dark</label>
+              {(Object.keys(APP_THEMES) as AppTheme[]).map((option) => (
+                <label key={option}>
+                  <input type="radio" name="app-theme" value={option} checked={theme === option} onChange={() => onThemeChange(option)} />
+                  {APP_THEMES[option].label}
+                </label>
+              ))}
             </fieldset>
 
             <label className="profile-menu-select">

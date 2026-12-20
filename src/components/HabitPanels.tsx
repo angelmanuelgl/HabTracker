@@ -20,6 +20,9 @@ interface HabitPanelsProps {
   availableYears: number[];
   onPeriodChange: (mode: 'rolling' | number) => void;
   onSortHabits: () => void;
+  compactView: boolean;
+  compactSaving: boolean;
+  onCompactViewChange: (value: boolean) => void;
   calendar: ReturnType<typeof buildHabitCalendar>;
   today: string;
   isDark: boolean;
@@ -103,6 +106,9 @@ export function HabitPanels(props: HabitPanelsProps) {
           availableYears={props.availableYears}
           onPeriodChange={props.onPeriodChange}
           onSortHabits={props.onSortHabits}
+          compactView={props.compactView}
+          compactSaving={props.compactSaving}
+          onCompactViewChange={props.onCompactViewChange}
         />
         <h2 className="section-title">Paneles de hábitos</h2>
       </div>
@@ -117,6 +123,7 @@ export function HabitPanels(props: HabitPanelsProps) {
         return (
           <section key={habit.id} className="habit-panel-item">
             <HabitGrid
+              viewMode={props.compactView ? 'compact' : 'standard'}
               panelInfo={{ title: habit.name, description: habit.description ?? '' }}
               settingsButton={<HabitSettingsButton habit={habit} onSaved={props.onUpdated} onDelete={props.onDelete} />}
               weeks={applyCalendarValues(calendar.weeks, days)}

@@ -7,7 +7,7 @@
   justify-content: center;
   padding: 20px;
   overflow-y: auto;
-  background: rgb(0 0 0 / 55%);
+  background: var(--modal-overlay);
 }
 
 .habit-modal {
@@ -18,7 +18,7 @@
   border-radius: 12px;
   background: var(--bg-surface);
   color: var(--text-primary);
-  box-shadow: 0 18px 48px rgb(0 0 0 / 30%);
+  box-shadow: 0 18px 48px var(--shadow-color);
 }
 
 .habit-modal-header {
@@ -74,7 +74,7 @@
 }
 
 .habit-form-field b {
-  color: #f85149;
+  color: var(--danger-text);
 }
 
 .habit-form-field input,
@@ -214,7 +214,7 @@
 
 .habit-form-error {
   margin: 0;
-  color: #f85149;
+  color: var(--danger-text);
   font-size: 12px;
 }
 
@@ -249,13 +249,13 @@
 
 .habit-form-actions .habit-delete-button {
   margin-right: auto;
-  border-color: #cf4b48;
+  border-color: var(--danger-border);
   background: transparent;
-  color: #d84b47;
+  color: var(--danger-text);
 }
 
 .habit-delete-button:hover {
-  background: color-mix(in srgb, #cf4b48 12%, var(--bg-surface));
+  background: color-mix(in srgb, var(--danger-border) 12%, var(--bg-surface));
 }
 
 .habit-confirm-modal {

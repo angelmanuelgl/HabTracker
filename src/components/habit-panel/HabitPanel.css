@@ -1,0 +1,21 @@
+.habit-overview-read-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.quick-add-list-horizontal {
+  width: auto;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.quick-add-list-horizontal .quick-add-button {
+  width: auto;
+  max-width: none;
+  padding-inline: 8px;
+}
+
+.habit-cell[aria-disabled="true"] {
+  cursor: default;
+}

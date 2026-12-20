@@ -3,18 +3,18 @@
   min-height: 100vh;
   place-items: center;
   padding: 24px;
-  background: #f5f6f8;
-  color: #20242b;
+  background: var(--bg-page);
+  color: var(--text-primary);
   font-family: var(--font-body);
 }
 
 .login-card {
   width: min(100%, 420px);
   padding: 44px 40px 32px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--border-default);
   border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 12px 36px rgb(20 27 38 / 7%);
+  background: var(--bg-surface);
+  box-shadow: 0 12px 36px color-mix(in srgb, var(--shadow-color) 35%, transparent);
   text-align: center;
 }
 
@@ -25,15 +25,15 @@
   margin: 0 auto 24px;
   place-items: center;
   border-radius: 12px;
-  background: #263b31;
-  color: #fff;
+  background: var(--accent-bg);
+  color: var(--accent-text);
   font-size: 23px;
   font-weight: 650;
 }
 
 .login-eyebrow {
   margin: 0 0 10px;
-  color: #66736b;
+  color: var(--text-muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .12em;
@@ -48,7 +48,7 @@
 
 .login-description {
   margin: 12px 0 28px;
-  color: #687078;
+  color: var(--text-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -60,10 +60,10 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border: 1px solid #d8dce1;
+  border: 1px solid var(--border-default);
   border-radius: 8px;
-  background: #fff;
-  color: #252a31;
+  background: var(--bg-surface);
+  color: var(--text-primary);
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
@@ -71,8 +71,8 @@
 }
 
 .google-login-button:hover:not(:disabled) {
-  border-color: #aeb5bd;
-  background: #f8f9fa;
+  border-color: var(--accent-border);
+  background: var(--button-hover);
 }
 
 .google-login-button:disabled {
@@ -81,10 +81,10 @@
 }
 
 .google-mark { width: 19px; height: 19px; }
-.login-error { margin: 16px 0 0; color: #b42318; font-size: 13px; }
-.login-footnote { margin: 28px 0 0; color: #9298a0; font-size: 12px; }
-.auth-status { display: grid; min-height: 100vh; place-items: center; color: #687078; font-family: var(--font-body); }
-.auth-inline-error { margin: 0; padding: 10px 24px; color: #b42318; font: 13px var(--font-body); }
+.login-error { margin: 16px 0 0; color: var(--danger-text); font-size: 13px; }
+.login-footnote { margin: 28px 0 0; color: var(--text-muted); font-size: 12px; }
+.auth-status { display: grid; min-height: 100vh; place-items: center; color: var(--text-muted); font-family: var(--font-body); }
+.auth-inline-error { margin: 0; padding: 10px 24px; color: var(--danger-text); font: 13px var(--font-body); }
 
 @media (max-width: 480px) {
   .login-card { padding: 36px 24px 28px; }
