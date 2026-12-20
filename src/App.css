@@ -31,8 +31,14 @@
   gap: 16px;
 }
 
-.section-title {
+.section-heading {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title {
   margin: 0;
 }
 

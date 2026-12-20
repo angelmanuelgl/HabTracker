@@ -8,6 +8,7 @@ import { unitFromHabitRow } from './HabitEditorModal';
 import { HabitGrid } from './HabitGrid';
 import { HabitSettingsButton } from './HabitSettingsButton';
 import { AddHabitPanel } from './AddHabitPanel';
+import { HabitPanelsMenu } from './HabitPanelsMenu';
 
 type Habit = Tables<'habits'>;
 
@@ -15,6 +16,10 @@ interface HabitPanelsProps {
   habits: Habit[];
   totalHabits: number;
   maxHabits: number | null;
+  selectedMode: 'rolling' | number;
+  availableYears: number[];
+  onPeriodChange: (mode: 'rolling' | number) => void;
+  onSortHabits: () => void;
   calendar: ReturnType<typeof buildHabitCalendar>;
   today: string;
   isDark: boolean;
@@ -92,7 +97,15 @@ export function HabitPanels(props: HabitPanelsProps) {
 
   return (
     <div className="habit-panels-grid">
-      <h2 className="section-title">Paneles de hábitos</h2>
+      <div className="section-heading">
+        <HabitPanelsMenu
+          selectedMode={props.selectedMode}
+          availableYears={props.availableYears}
+          onPeriodChange={props.onPeriodChange}
+          onSortHabits={props.onSortHabits}
+        />
+        <h2 className="section-title">Paneles de hábitos</h2>
+      </div>
       {isLoading && <p role="status">Cargando hábitos y registros…</p>}
       {loadError && <p role="alert">{loadError} <button type="button" onClick={props.onRetry}>Reintentar</button></p>}
       {writeError && <p role="alert">{writeError}</p>}

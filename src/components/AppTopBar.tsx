@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useDismissibleDropdown } from '../hooks/useDismissibleDropdown';
 import { DAY_NAMES } from '../utils/datesAndTime';
 import { supabase } from '../utils/supabase';
 import habTraLogo from '../assets/icon.svg';
 import './AppTopBar.css';
+import './Dropdown.css';
 
 export type AppTheme = 'light-default' | 'dark-default' | 'soft-dark';
 
@@ -13,10 +15,6 @@ interface AppTopBarProps {
   onWeekStartsOnChange: (day: number) => void;
   timezone: string;
   onTimezoneChange: (timezone: string) => void;
-  selectedMode: 'rolling' | number;
-  availableYears: number[];
-  onPeriodChange: (mode: 'rolling' | number) => void;
-  onSortHabits: () => void;
 }
 
 const FALLBACK_TIMEZONES = [
@@ -49,10 +47,9 @@ interface AccountInfo {
   avatarUrl: string | null;
 }
 
-export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnChange, timezone, onTimezoneChange, selectedMode, availableYears, onPeriodChange, onSortHabits }: AppTopBarProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnChange, timezone, onTimezoneChange }: AppTopBarProps) {
+  const menu = useDismissibleDropdown();
   const [account, setAccount] = useState<AccountInfo>({ name: 'Personal account', email: '', avatarUrl: null });
-  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -78,31 +75,7 @@ export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnCh
     return () => { isMounted = false; };
   }, []);
 
-  useEffect(() => {
-    if (!isMenuOpen) return;
-
-    function handlePointerDown(event: MouseEvent) {
-      if (event.target instanceof Node && !accountMenuRef.current?.contains(event.target)) {
-        setIsMenuOpen(false);
-      }
-    }
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setIsMenuOpen(false);
-    }
-
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isMenuOpen]);
-
   const timezoneOptions = getTimezoneOptions(timezone);
-
-  function handlePeriodChange(value: string) {
-    onPeriodChange(value === 'rolling' ? 'rolling' : Number(value));
-  }
 
   async function switchAccount() {
     sessionStorage.setItem('habtra:choose-google-account', 'true');
@@ -126,22 +99,23 @@ export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnCh
         </nav>
       </div>
 
-      <div className="account-menu-anchor" ref={accountMenuRef}>
+      <div className="account-menu-anchor dropdown-anchor" ref={menu.anchorRef}>
         <button
+          ref={menu.triggerRef}
           type="button"
           className="profile-avatar-button"
           aria-label="Abrir menú de perfil y preferencias"
-          aria-expanded={isMenuOpen}
+          aria-expanded={menu.isOpen}
           aria-controls="profile-preferences-menu"
-          onClick={() => setIsMenuOpen((open) => !open)}
+          onClick={menu.toggle}
         >
           {account.avatarUrl
             ? <img className="profile-avatar-image" src={account.avatarUrl} alt="" />
             : <span className="profile-avatar-fallback">{account.name.slice(0, 1).toUpperCase()}</span>}
         </button>
 
-        {isMenuOpen && (
-          <section className="profile-preferences-menu" id="profile-preferences-menu" aria-label="Profile menu">
+        {menu.isOpen && (
+          <section className="profile-preferences-menu dropdown-panel" id="profile-preferences-menu" aria-label="Profile menu">
             <div className="profile-summary">
               <div className="profile-identity">
                 <strong>{account.name}</strong>
@@ -177,15 +151,6 @@ export function AppTopBar({ theme, onThemeChange, weekStartsOn, onWeekStartsOnCh
               </select>
             </label>
 
-            <label className="profile-menu-select">
-              <span>Year view</span>
-              <select value={selectedMode} onChange={(event) => handlePeriodChange(event.target.value)}>
-                <option value="rolling">Last Rolling Year</option>
-                {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
-              </select>
-            </label>
-
-            <button type="button" className="profile-signout-button" onClick={() => { setIsMenuOpen(false); onSortHabits(); }}>Sort habits · Ordenar hábitos</button>
             <div className="profile-menu-divider" />
             <button type="button" className="profile-signout-button" onClick={signOut}>Sign out</button>
           </section>

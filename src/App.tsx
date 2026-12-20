@@ -106,8 +106,6 @@ function HabitHome() {
         theme={theme} onThemeChange={changeTheme}
         weekStartsOn={weekStartsOn} onWeekStartsOnChange={changeWeekStart}
         timezone={timezone} onTimezoneChange={changeTimezone}
-        selectedMode={selectedMode} availableYears={availableYears} onPeriodChange={setSelectedMode}
-        onSortHabits={() => setSortOpen(true)}
       />
       <main className="app-shell">
         {/* <header className="app-header">
@@ -121,6 +119,10 @@ function HabitHome() {
           habits={habits.activeHabits}
           totalHabits={habits.habits.length}
           maxHabits={maxHabits}
+          selectedMode={selectedMode}
+          availableYears={availableYears}
+          onPeriodChange={setSelectedMode}
+          onSortHabits={() => setSortOpen(true)}
           nextSortOrder={Math.max(-1, ...habits.habits.map((habit) => habit.sort_order)) + 1}
           calendar={calendar}
           today={today}
