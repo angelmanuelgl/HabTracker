@@ -11,9 +11,12 @@ interface HabitPanelsMenuProps {
   compactView: boolean;
   compactSaving: boolean;
   onCompactViewChange: (value: boolean) => void;
+  habitsTwoColumns: boolean;
+  columnsSaving: boolean;
+  onHabitsTwoColumnsChange: (value: boolean) => void;
 }
 
-export function HabitPanelsMenu({ selectedMode, availableYears, onPeriodChange, onSortHabits, compactView, compactSaving, onCompactViewChange }: HabitPanelsMenuProps) {
+export function HabitPanelsMenu({ selectedMode, availableYears, onPeriodChange, onSortHabits, compactView, compactSaving, onCompactViewChange, habitsTwoColumns, columnsSaving, onHabitsTwoColumnsChange }: HabitPanelsMenuProps) {
   const menu = useDismissibleDropdown();
   const menuId = useId();
 
@@ -48,6 +51,10 @@ export function HabitPanelsMenu({ selectedMode, availableYears, onPeriodChange, 
           <label className="habit-panels-menu-toggle">
             <span>Vista compacta</span>
             <input type="checkbox" role="switch" checked={compactView} disabled={compactSaving} onChange={(event) => onCompactViewChange(event.target.checked)} />
+          </label>
+          <label className="habit-panels-menu-toggle habit-panels-two-columns-setting">
+            <span>Dos columnas</span>
+            <input type="checkbox" role="switch" checked={habitsTwoColumns} disabled={columnsSaving} onChange={(event) => onHabitsTwoColumnsChange(event.target.checked)} />
           </label>
         </section>
       )}

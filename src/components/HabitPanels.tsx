@@ -23,6 +23,9 @@ interface HabitPanelsProps {
   compactView: boolean;
   compactSaving: boolean;
   onCompactViewChange: (value: boolean) => void;
+  habitsTwoColumns: boolean;
+  columnsSaving: boolean;
+  onHabitsTwoColumnsChange: (value: boolean) => void;
   calendar: ReturnType<typeof buildHabitCalendar>;
   today: string;
   isDark: boolean;
@@ -99,7 +102,7 @@ export function HabitPanels(props: HabitPanelsProps) {
   const { habits, totalHabits, calendar, today, isDark, visibleIndex, historyIndex, isLoading, loadError, writeError } = props;
 
   return (
-    <div className="habit-panels-grid">
+    <div className={`habit-panels-grid${props.habitsTwoColumns ? ' habit-panels-grid-two-columns' : ''}`}>
       <div className="section-heading">
         <HabitPanelsMenu
           selectedMode={props.selectedMode}
@@ -109,6 +112,9 @@ export function HabitPanels(props: HabitPanelsProps) {
           compactView={props.compactView}
           compactSaving={props.compactSaving}
           onCompactViewChange={props.onCompactViewChange}
+          habitsTwoColumns={props.habitsTwoColumns}
+          columnsSaving={props.columnsSaving}
+          onHabitsTwoColumnsChange={props.onHabitsTwoColumnsChange}
         />
         <h2 className="section-title">Paneles de hábitos</h2>
       </div>

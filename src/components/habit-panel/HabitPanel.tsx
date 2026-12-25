@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { HabitPanelInfo } from '../../types/habit';
 import type { HabitStatsValues } from '../../utils/habitLogs';
-import { HabitPanelHeader } from './HabitPanelHeader';
+import { HabitPanelDescription, HabitPanelHeader } from './HabitPanelHeader';
 import { HabitPanelSummary } from './HabitPanelSummary';
 import { HabitPanelQuickAdd } from './HabitPanelQuickAdd';
 import { HabitPanelCalendar } from './HabitPanelCalendar';
@@ -46,7 +46,12 @@ export function HabitPanel({
     <section className="habit-panel">
       <div className={`grid-card habit-panel-${viewMode}`}>
         <HabitPanelHeader title={panelInfo.title} settingsButton={readOnly ? undefined : settingsButton} />
-        {compact ? quickAdd : (
+        {compact ? (
+          <>
+            {viewMode === 'compact' && <HabitPanelDescription description={panelInfo.description} />}
+            {quickAdd}
+          </>
+        ) : (
           <div className={`habit-overview-row${readOnly ? ' habit-overview-read-only' : ''}`}>
             <HabitPanelSummary todayValue={todayValue} description={panelInfo.description} stats={stats} unit={matrix.unit} />
             {quickAdd}

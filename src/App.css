@@ -26,9 +26,13 @@
 
 .habit-panels-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
   gap: 16px;
+}
+
+.habit-panels-grid-two-columns {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .section-heading {
@@ -45,12 +49,29 @@
 .habit-panel-item {
   display: flex;
   min-width: 0;
+  justify-content: center;
 }
 
 
-@container habtra-app (max-width: 1050px) {
-  .habit-panels-grid {
-    grid-template-columns: minmax(0, 1fr);
+@container habtra-app (min-width: 720px) {
+  .habit-panels-menu .habit-panels-two-columns-setting {
+    display: flex;
+  }
+
+  .habit-panels-grid-two-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (orientation: landscape) and (min-width: 640px) {
+  @container habtra-app (min-width: 600px) {
+    .habit-panels-menu .habit-panels-two-columns-setting {
+      display: flex;
+    }
+
+    .habit-panels-grid-two-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 }
 

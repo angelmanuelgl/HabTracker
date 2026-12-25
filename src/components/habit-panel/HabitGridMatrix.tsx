@@ -77,9 +77,11 @@ export function HabitGridMatrix({ weeks, monthLabels, orderedDayLabels, colorSca
       <div className="grid-layout">
           <div className="day-labels">
             <div className="day-label-spacer" />
-            {orderedDayLabels.map((label, idx) => (
-              <div key={idx} className="day-label">{label}</div>
-            ))}
+              {orderedDayLabels.map((label, idx) => (
+                <div key={idx} className="day-label">
+                  {idx % 2 === 0 ? label : ''}
+                </div>
+              ))}
           </div>
           <div
             className="grid-scroll"

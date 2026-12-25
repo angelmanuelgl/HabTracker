@@ -23,6 +23,8 @@ function HabitHome() {
   const [sortOpen, setSortOpen] = useState(false);
   const [compactView, setCompactView] = useState<boolean | null>(null);
   const [compactSaving, setCompactSaving] = useState(false);
+  const [habitsTwoColumns, setHabitsTwoColumns] = useState<boolean | null>(null);
+  const [columnsSaving, setColumnsSaving] = useState(false);
   const today = useTodayKey(timezone);
   const calendar = useMemo(() => buildHabitCalendar(today, selectedMode, weekStartsOn), [today, selectedMode, weekStartsOn]);
   const habits = useHabits(userId);
@@ -40,7 +42,7 @@ function HabitHome() {
       }
       setUserId(user.id);
       const { data, error } = await supabase.from('profiles')
-        .select('week_starts_on, theme, timezone, max_habits, compact_view').eq('id', user.id).maybeSingle();
+        .select('week_starts_on, theme, timezone, max_habits, compact_view, habits_two_columns').eq('id', user.id).maybeSingle();
       if (!active) return;
       if (error) {
         setProfileError(error.message);
@@ -53,6 +55,7 @@ function HabitHome() {
       if (data?.timezone) setTimezone(data.timezone);
       if (typeof data?.max_habits === 'number') setMaxHabits(data.max_habits);
       if (typeof data?.compact_view === 'boolean') setCompactView(data.compact_view);
+      if (typeof data?.habits_two_columns === 'boolean') setHabitsTwoColumns(data.habits_two_columns);
     }
     void loadProfile().catch(() => { if (active) setProfileError('No se pudo cargar el perfil.'); });
     return () => { active = false; };
@@ -97,6 +100,25 @@ function HabitHome() {
         ? cause.message : 'No se pudo guardar la vista compacta.');
     } finally {
       setCompactSaving(false);
+    }
+  }
+
+  async function changeHabitsTwoColumns(value: boolean) {
+    if (!userId || columnsSaving || habitsTwoColumns === null) return;
+    const previous = habitsTwoColumns;
+    setHabitsTwoColumns(value);
+    setColumnsSaving(true);
+    try {
+      const { error } = await supabase.from('profiles').update({ habits_two_columns: value })
+        .eq('id', userId).select('habits_two_columns').single();
+      if (error) throw error;
+      setProfileError(null);
+    } catch (cause: unknown) {
+      setHabitsTwoColumns(previous);
+      setProfileError(cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string'
+        ? cause.message : 'No se pudo guardar la preferencia de columnas.');
+    } finally {
+      setColumnsSaving(false);
     }
   }
 
@@ -149,6 +171,9 @@ function HabitHome() {
           compactView={compactView ?? false}
           compactSaving={!userId || compactView === null || compactSaving}
           onCompactViewChange={(value) => void changeCompactView(value)}
+          habitsTwoColumns={habitsTwoColumns ?? false}
+          columnsSaving={!userId || habitsTwoColumns === null || columnsSaving}
+          onHabitsTwoColumnsChange={(value) => void changeHabitsTwoColumns(value)}
           nextSortOrder={Math.max(-1, ...habits.habits.map((habit) => habit.sort_order)) + 1}
           calendar={calendar}
           today={today}

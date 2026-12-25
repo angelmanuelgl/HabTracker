@@ -138,6 +138,7 @@ export type Database = {
           compact_view: boolean
           created_at: string
           display_name: string | null
+          habits_two_columns: boolean
           id: string
           max_habits: number
           theme: string
@@ -152,6 +153,7 @@ export type Database = {
           compact_view?: boolean
           created_at?: string
           display_name?: string | null
+          habits_two_columns?: boolean
           id: string
           max_habits?: number
           theme?: string
@@ -165,6 +167,7 @@ export type Database = {
           compact_view?: boolean
           created_at?: string
           display_name?: string | null
+          habits_two_columns?: boolean
           id?: string
           max_habits?: number
           theme?: string
