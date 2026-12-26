@@ -3,6 +3,7 @@ import { PRESET_SCALES } from '../constants/scales';
 import type { ColorScale, CustomUnit, UnitKind } from '../types/habit';
 import type { Json, Tables } from '../types/database';
 import { supabase } from '../utils/supabase';
+import { ColorPicker } from './ColorPicker';
 import './HabitEditorModal.css';
 
 type HabitRow = Tables<'habits'>;
@@ -362,13 +363,13 @@ export function HabitEditorModal({ mode, habit, sortOrder = 0, onClose, onSaved,
                 </label>
                 <div className="custom-scale-colors" aria-label="Colores activos de la escala">
                   {activeColors.map((color, index) => (
-                    <label className="custom-scale-color" key={index}>
+                    <div className="custom-scale-color" key={index}>
                       <span>Color {index + 1}</span>
-                      <input type="color" value={color} onChange={(event) => updateColor(index, event.target.value)} />
+                      <ColorPicker value={color} label={`Color ${index + 1}`} onChange={(nextColor) => updateColor(index, nextColor)} />
                       {activeColors.length > 1 && (
                         <button type="button" aria-label={`Quitar color ${index + 1}`} onClick={() => resizeColors(activeColors.filter((_, itemIndex) => itemIndex !== index))}>−</button>
                       )}
-                    </label>
+                    </div>
                   ))}
                   {activeColors.length < 6 && (
                     <button type="button" className="add-scale-color" onClick={() => resizeColors([...activeColors, activeColors.at(-1) ?? '#40c463'])}>＋ Añadir color</button>
